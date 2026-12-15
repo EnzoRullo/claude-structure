@@ -1,4 +1,4 @@
-﻿# claude-structure - installer
+# claude-structure - installer
 #
 # Installazione / aggiornamento da GitHub (nessun git clone necessario):
 #   irm https://raw.githubusercontent.com/EnzoRullo/claude-structure/main/install.ps1 | iex
