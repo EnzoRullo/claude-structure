@@ -1,7 +1,7 @@
 ﻿# claude-structure - installer
 #
 # Installazione / aggiornamento da GitHub (nessun git clone necessario):
-#   irm https://raw.githubusercontent.com/TUO-UTENTE/claude-structure/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/EnzoRullo/claude-structure/main/install.ps1 | iex
 #
 # Installazione da una copia locale della cartella:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
@@ -16,7 +16,7 @@
 
 & {
     # ======= CONFIGURAZIONE: metti qui il tuo repository GitHub =======
-    $Repo   = 'TUO-UTENTE/claude-structure'
+    $Repo   = 'EnzoRullo/claude-structure'
     $Branch = 'main'
     # ==================================================================
 

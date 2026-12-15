@@ -40,7 +40,7 @@ i dettagli vanno in `context/`, che Claude apre solo quando servono.
 Su qualsiasi PC Windows, da PowerShell (non serve git):
 
 ```powershell
-irm https://raw.githubusercontent.com/TUO-UTENTE/claude-structure/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/EnzoRullo/claude-structure/main/install.ps1 | iex
 ```
 
 Il comando scarica lo zip del repository, installa lo strumento in
@@ -60,8 +60,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ## Configurazione del repository
 
-Il repository va impostato in un solo punto: la variabile `$Repo` all'inizio di
-`install.ps1`. Sostituisci anche `TUO-UTENTE` nel comando di installazione qui sopra.
+Repository: https://github.com/EnzoRullo/claude-structure
+
+È impostato nella variabile `$Repo` all'inizio di `install.ps1`. Se cambi repository,
+aggiorna quella variabile e il comando di installazione qui sopra.
 Il repository deve essere **pubblico**, perché il download avviene senza autenticazione.
 
 ## Uso
