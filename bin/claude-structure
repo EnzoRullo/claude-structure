@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# claude-structure: crea la struttura standard per Claude in un progetto.
+#
+# Uso:
+#   claude-structure                   # come "init" nella cartella corrente
+#   claude-structure init              # crea i file mancanti, non tocca quelli esistenti
+#   claude-structure init --force      # sovrascrive anche i file esistenti
+#   claude-structure init --path DIR   # usa un'altra cartella di progetto
+#   claude-structure tree              # mostra la struttura del template
+#   claude-structure update            # scarica da GitHub l'ultima versione
+#   claude-structure help
+
+set -euo pipefail
+
+# Percorso reale dello script (anche se richiamato tramite link simbolico)
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  case "$SOURCE" in /*) ;; *) SOURCE="$DIR/$SOURCE" ;; esac
+done
+SCRIPT="$(cd -P "$(dirname "$SOURCE")" && pwd)/$(basename "$SOURCE")"
+ROOT="$(cd -P "$(dirname "$SCRIPT")/.." && pwd)"
+TEMPLATE="$ROOT/template"
+
+# Righe aggiunte al .gitignore del progetto (file personali di Claude da non committare)
+GITIGNORE_LINES=(".claude/settings.local.json" "CLAUDE.local.md")
+
+if [ -t 1 ]; then
+  C_INFO=$'\033[36m'; C_OK=$'\033[32m'; C_DIM=$'\033[90m'; C_ERR=$'\033[31m'; C_END=$'\033[0m'
+else
+  C_INFO=""; C_OK=""; C_DIM=""; C_ERR=""; C_END=""
+fi
+info() { printf '%s%s%s\n' "$C_INFO" "$*" "$C_END"; }
+ok()   { printf '%s%s%s\n' "$C_OK" "$*" "$C_END"; }
+dim()  { printf '%s%s%s\n' "$C_DIM" "$*" "$C_END"; }
+fail() { printf '%s%s%s\n' "$C_ERR" "$*" "$C_END" >&2; exit 1; }
+
+# ---- argomenti ----
+COMMAND="init"
+FORCE=0
+TARGET="$PWD"
+if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then COMMAND="$1"; shift; fi
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -f|--force|-Force) FORCE=1 ;;
+    -p|--path|-Path)
+      [ $# -ge 2 ] || fail "Manca la cartella dopo $1"
+      TARGET="$2"; shift ;;
+    -h|--help) COMMAND="help" ;;
+    *) fail "Opzione sconosciuta: $1. Usa: claude-structure help" ;;
+  esac
+  shift
+done
+
+template_files() {
+  (cd "$TEMPLATE" && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
+}
+
+cmd_init() {
+  [ -d "$TARGET" ] || fail "La cartella '$TARGET' non esiste."
+  local target
+  target="$(cd "$TARGET" && pwd)"
+  info "Struttura Claude in: $target"
+
+  local created=0 skipped=0 rel
+  while IFS= read -r rel; do
+    if [ -e "$target/$rel" ] && [ "$FORCE" -eq 0 ]; then
+      dim "  = $rel (esiste già, lasciato com'è)"
+      skipped=$((skipped + 1))
+      continue
+    fi
+    mkdir -p "$(dirname "$target/$rel")"
+    cp "$TEMPLATE/$rel" "$target/$rel"
+    ok "  + $rel"
+    created=$((created + 1))
+  done < <(template_files)
+
+  # .gitignore: aggiunge solo le righe mancanti
+  local gi="$target/.gitignore" line
+  local missing=()
+  for line in "${GITIGNORE_LINES[@]}"; do
+    if [ ! -f "$gi" ] || ! tr -d '\r' < "$gi" | grep -qxF "$line"; then
+      missing+=("$line")
+    fi
+  done
+  if [ ${#missing[@]} -gt 0 ]; then
+    {
+      if [ -s "$gi" ]; then
+        # se l'ultima riga non finisce con un a capo, lo aggiunge
+        [ -z "$(tail -c 1 "$gi")" ] || printf '\n'
+        printf '\n'
+      fi
+      printf '# Claude (file personali)\n'
+      printf '%s\n' "${missing[@]}"
+    } >> "$gi"
+    ok "  + .gitignore ($(IFS=','; echo "${missing[*]}" | sed 's/,/, /g'))"
+  fi
+
+  echo ""
+  info "Fatto: $created file creati, $skipped già presenti."
+  echo "Prossimo passo: compila i TODO in CLAUDE.md e .claude/context/project.md"
+}
+
+cmd_tree() {
+  info "Template ($TEMPLATE):"
+  template_files | sed 's/^/  /'
+}
+
+cmd_update() {
+  local repo_file="$ROOT/repo.txt"
+  [ -f "$repo_file" ] || fail "repo.txt non trovato: installa prima claude-structure con install.sh."
+  local repo branch
+  repo="$(sed -n 1p "$repo_file" | tr -d '\r')"
+  branch="$(sed -n 2p "$repo_file" | tr -d '\r')"
+  branch="${branch:-main}"
+  local url="https://raw.githubusercontent.com/$repo/$branch/install.sh"
+  info "Aggiorno da $url"
+
+  local installer
+  if command -v curl >/dev/null 2>&1; then
+    installer="$(curl -fsSL "$url")"
+  elif command -v wget >/dev/null 2>&1; then
+    installer="$(wget -qO- "$url")"
+  else
+    fail "Serve curl o wget per aggiornare."
+  fi
+  # exec: l'installer sostituisce anche questo script, quindi qui si termina
+  exec env CLAUDE_STRUCTURE_REPO="$repo" CLAUDE_STRUCTURE_BRANCH="$branch" bash -c "$installer"
+}
+
+cmd_help() {
+  sed -n '2,11p' "$SCRIPT" | sed 's/^# \{0,1\}/  /'
+}
+
+case "$COMMAND" in
+  init) cmd_init ;;
+  tree) cmd_tree ;;
+  update) cmd_update ;;
+  help) cmd_help ;;
+  *) fail "Comando sconosciuto: $COMMAND. Usa: init | tree | update | help" ;;
+esac

@@ -35,22 +35,34 @@ progetto/
 Regola pratica: ciò che viene caricato sempre (`CLAUDE.md`, `rules/`) va tenuto **breve**;
 i dettagli vanno in `context/`, che Claude apre solo quando servono.
 
-## Installazione (una volta sola)
+## Installazione (una volta sola, non serve git)
 
-Su qualsiasi PC Windows, da PowerShell (non serve git):
+**Windows** (PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/EnzoRullo/claude-structure/main/install.ps1 | iex
 ```
 
-Il comando scarica lo zip del repository, installa lo strumento in
-`%USERPROFILE%\.claude-structure` e lo aggiunge al PATH dell'utente.
+**macOS e Linux** (Terminale):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/EnzoRullo/claude-structure/main/install.sh | bash
+```
+
+Il comando scarica il repository, installa lo strumento in `~/.claude-structure`
+(su Windows `%USERPROFILE%\.claude-structure`) e lo aggiunge al PATH.
+Su macOS/Linux il PATH viene aggiunto al file di avvio della shell
+(`~/.zshrc`, `~/.bashrc`, `~/.config/fish/config.fish` o `~/.profile`).
 I terminali già aperti vanno riaperti.
 
 In alternativa, da una copia locale della cartella:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1   # Windows
+```
+
+```bash
+bash install.sh   # macOS / Linux
 ```
 
 ## Aggiornare il proprio standard
@@ -58,25 +70,41 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 1. Modifica i file in `template/` e caricali sul repository GitHub.
 2. Su ogni PC esegui `claude-structure update`.
 
+Il template è unico: Windows, macOS e Linux usano la stessa cartella `template/`.
+
 ## Configurazione del repository
 
 Repository: https://github.com/EnzoRullo/claude-structure
 
-È impostato nella variabile `$Repo` all'inizio di `install.ps1`. Se cambi repository,
-aggiorna quella variabile e il comando di installazione qui sopra.
+È impostato all'inizio dei due installer: variabile `$Repo` in `install.ps1`
+e `REPO` in `install.sh`. Se cambi repository, aggiorna entrambi e i comandi qui sopra.
 Il repository deve essere **pubblico**, perché il download avviene senza autenticazione.
 
 ## Uso
 
-```powershell
-cd C:\percorso\mio-progetto
+Uguale su tutti i sistemi:
+
+```bash
+cd percorso/mio-progetto
 claude-structure            # crea i file mancanti (non sovrascrive niente)
-claude-structure init -Force   # sovrascrive anche i file esistenti
+claude-structure init -Force   # sovrascrive anche i file esistenti (su macOS/Linux anche --force)
 claude-structure tree       # mostra cosa contiene il template
 claude-structure update     # scarica da GitHub l'ultima versione
 ```
 
+## File dello strumento
+
+| File | Sistema | A cosa serve |
+|---|---|---|
+| `install.ps1` | Windows | Installer |
+| `claude-structure.ps1` + `bin/claude-structure.cmd` | Windows | Il comando |
+| `install.sh` | macOS / Linux | Installer |
+| `bin/claude-structure` | macOS / Linux | Il comando (bash) |
+| `template/` | tutti | La struttura copiata nei progetti |
+
 ## Disinstallazione
 
-Elimina `%USERPROFILE%\.claude-structure` e togli `...\.claude-structure\bin`
-dalla variabile PATH dell'utente.
+- **Windows:** elimina `%USERPROFILE%\.claude-structure` e togli `...\.claude-structure\bin`
+  dalla variabile PATH dell'utente.
+- **macOS / Linux:** `rm -rf ~/.claude-structure` e togli le righe `# claude-structure`
+  dal file di avvio della shell.
