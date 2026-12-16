@@ -5,16 +5,19 @@
 #   claude-structure                   # come "init" nella cartella corrente
 #   claude-structure init              # crea i file mancanti e aggiorna lo standard
 #   claude-structure init --force      # sovrascrive anche i file del progetto
-#   claude-structure sync              # aggiorna solo lo standard (.claude/rules/standard)
+#   claude-structure sync              # aggiorna solo lo standard (cartelle standard/)
 #   claude-structure tree              # mostra la struttura del template
 #   claude-structure update            # scarica da GitHub l'ultima versione del template
 #   claude-structure help
 # Opzione per init e sync:  --path DIR
 #
 # Due tipi di file:
-#   - standard (.claude/rules/standard/): uguali in tutti i progetti, gestiti dallo
-#     strumento e sempre sovrascritti da init e sync. Non modificarli nel progetto.
+#   - standard (cartelle standard/ e skill conflitti-standard): uguali in tutti
+#     i progetti, gestiti dallo strumento e sempre sovrascritti da init e sync.
+#     Non modificarli nel progetto.
 #   - progetto (tutto il resto): creati una volta sola, poi sono tuoi.
+# I possibili conflitti tra progetto e standard sono segnati con "?": per vederli
+# tutti e decidere come gestirli, in Claude Code esegui  /conflitti-standard
 
 set -euo pipefail
 
@@ -29,8 +32,10 @@ SCRIPT="$(cd -P "$(dirname "$SOURCE")" && pwd)/$(basename "$SOURCE")"
 ROOT="$(cd -P "$(dirname "$SCRIPT")/.." && pwd)"
 TEMPLATE="$ROOT/template"
 
-# Cartella dello standard personale, gestita dallo strumento
-STANDARD_REL=".claude/rules/standard"
+# Cartelle dello standard personale, gestite dallo strumento
+STANDARD_DIRS=(".claude/rules/standard" ".claude/agents/standard" ".claude/skills/conflitti-standard")
+# Impostazioni dello standard da avere in settings.json (segnalate se mancano)
+STANDARD_SETTING_KEYS=("model" "advisorModel")
 # Testo presente in ogni file dello standard (serve a riconoscerli)
 STANDARD_MARKER="claude-structure:standard"
 
@@ -72,7 +77,11 @@ template_files() {
 }
 
 is_standard() {
-  case "$1" in "$STANDARD_REL"/*) return 0 ;; *) return 1 ;; esac
+  local dir
+  for dir in "${STANDARD_DIRS[@]}"; do
+    case "$1" in "$dir"/*) return 0 ;; esac
+  done
+  return 1
 }
 
 resolve_target() {
@@ -80,7 +89,7 @@ resolve_target() {
   (cd "$TARGET" && pwd)
 }
 
-# Allinea .claude/rules/standard del progetto al template.
+# Allinea le cartelle standard del progetto al template.
 # Imposta STD_CHANGED e STD_REMOVED.
 STD_CHANGED=0
 STD_REMOVED=0
@@ -109,7 +118,9 @@ sync_standard() {
   done < <(template_files)
 
   # File dello standard che non esistono più nel template
-  if [ -d "$target/$STANDARD_REL" ]; then
+  local dir
+  for dir in "${STANDARD_DIRS[@]}"; do
+    [ -d "$target/$dir" ] || continue
     while IFS= read -r rel; do
       [ -f "$TEMPLATE/$rel" ] && continue
       if grep -qF "$STANDARD_MARKER" "$target/$rel"; then
@@ -117,10 +128,10 @@ sync_standard() {
         upd "  - $rel (non più nello standard, rimosso)"
         STD_REMOVED=$((STD_REMOVED + 1))
       else
-        warn "  ! $rel non fa parte dello standard: spostalo in .claude/rules/ (fuori da standard/)"
+        warn "  ! $rel non fa parte dello standard: spostalo in $(dirname "$dir")/ (fuori da standard/)"
       fi
-    done < <(cd "$target" && find "$STANDARD_REL" -type f | LC_ALL=C sort)
-  fi
+    done < <(cd "$target" && find "$dir" -type f | LC_ALL=C sort)
+  done
 
   # Vecchia struttura: la regola git stava in .claude/rules/git.md
   if [ -f "$target/.claude/rules/git.md" ] && grep -qF "commit e push li fa SOLO" "$target/.claude/rules/git.md"; then
@@ -141,6 +152,109 @@ sync_standard() {
       warn "  ! In .claude/settings.json mancano questi divieti dello standard (aggiungili in permissions.deny):"
       for rule in "${missing[@]}"; do warn "      \"$rule\""; done
     fi
+
+    # Impostazioni dei modelli (es. "model", "advisorModel")
+    local key entry missing_keys=()
+    for key in "${STANDARD_SETTING_KEYS[@]}"; do
+      entry="$(tr -d '\r' < "$template_settings" | grep -o "\"$key\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" | head -n 1 || true)"
+      [ -n "$entry" ] || continue
+      grep -q "\"$key\"[[:space:]]*:" "$project_settings" || missing_keys+=("$entry")
+    done
+    if [ ${#missing_keys[@]} -gt 0 ]; then
+      warn "  ! In .claude/settings.json mancano queste impostazioni dello standard (aggiungile al primo livello):"
+      for entry in "${missing_keys[@]}"; do warn "      $entry"; done
+    fi
+  fi
+}
+
+agent_name() {
+  sed -n 's/^name:[[:space:]]*//p' "$1" | head -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//'
+}
+
+# valore di una chiave stringa di primo livello in un file JSON (senza jq)
+json_string_value() {
+  tr -d '\r' < "$1" | grep -o "\"$2\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" | head -n 1 \
+    | sed 's/.*:[[:space:]]*"//; s/"$//' || true
+}
+
+# Possibili conflitti "meccanici" tra progetto e standard (i conflitti di contenuto
+# li verifica Claude con /conflitti-standard). Imposta CONFLICTS.
+CONFLICTS=0
+find_conflicts() {
+  local target="$1"
+  local exfile="$target/.claude/rules/eccezioni-standard.md"
+  local ids=() descs=()
+  local f name n rel key std cur
+  CONFLICTS=0
+
+  # 1. Regola del progetto con lo stesso nome di una regola dello standard
+  if [ -d "$TEMPLATE/.claude/rules/standard" ]; then
+    for f in "$TEMPLATE/.claude/rules/standard"/*.md; do
+      [ -f "$f" ] || continue
+      name="$(basename "$f")"
+      [ -f "$target/.claude/rules/$name" ] || continue
+      # vecchia struttura: già segnalata a parte
+      if [ "$name" = "git.md" ] && grep -qF "commit e push li fa SOLO" "$target/.claude/rules/$name"; then
+        continue
+      fi
+      ids+=(".claude/rules/$name")
+      descs+=("la regola del progetto .claude/rules/$name ha lo stesso nome di standard/$name")
+    done
+  fi
+
+  # 2. Subagente del progetto con lo stesso nome di uno dello standard
+  if [ -d "$TEMPLATE/.claude/agents/standard" ] && [ -d "$target/.claude/agents" ]; then
+    local std_names=""
+    while IFS= read -r f; do
+      n="$(agent_name "$f")"
+      if [ -n "$n" ]; then std_names="$std_names"$'\n'"$n"; fi
+    done < <(find "$TEMPLATE/.claude/agents/standard" -type f -name '*.md')
+    while IFS= read -r f; do
+      n="$(agent_name "$f")"
+      [ -n "$n" ] || continue
+      if printf '%s\n' "$std_names" | grep -qixF "$n"; then
+        rel="${f#"$target"/}"
+        ids+=("agente $n")
+        descs+=("il subagente del progetto $rel ha lo stesso nome ($n) di un subagente dello standard")
+      fi
+    done < <(find "$target/.claude/agents" -type f -name '*.md' -not -path '*/agents/standard/*')
+  fi
+
+  # 3. Impostazioni dei modelli con un valore diverso dallo standard
+  if [ -f "$target/.claude/settings.json" ] && [ -f "$TEMPLATE/.claude/settings.json" ]; then
+    for key in "${STANDARD_SETTING_KEYS[@]}"; do
+      std="$(json_string_value "$TEMPLATE/.claude/settings.json" "$key")"
+      [ -n "$std" ] || continue
+      cur="$(json_string_value "$target/.claude/settings.json" "$key")"
+      if [ -n "$cur" ] && [ "$cur" != "$std" ]; then
+        ids+=("settings.json: $key")
+        descs+=("settings.json usa \"$key\": \"$cur\" invece di \"$std\" dello standard")
+      fi
+    done
+  fi
+
+  [ ${#ids[@]} -gt 0 ] || return 0
+  local i
+  for ((i = 0; i < ${#ids[@]}; i++)); do
+    if [ -f "$exfile" ] && grep -qF "**${ids[$i]}**" "$exfile"; then
+      dim "  = ${descs[$i]} (eccezione registrata)"
+    else
+      warn "  ? ${descs[$i]}"
+      CONFLICTS=$((CONFLICTS + 1))
+    fi
+  done
+}
+
+# $1 = numero di conflitti, $2 = 1 se lo standard è cambiato
+show_conflict_hint() {
+  if [ "$1" -gt 0 ] || [ "$2" -eq 1 ]; then
+    echo ""
+    if [ "$1" -gt 0 ]; then
+      warn "Possibili conflitti tra progetto e standard: $1 (righe con '?')."
+    else
+      warn "Lo standard è cambiato: controlla che le regole del progetto siano ancora compatibili."
+    fi
+    warn "Per vedere tutti i conflitti (anche di contenuto) e decidere come gestirli, apri Claude Code nel progetto ed esegui:  /conflitti-standard"
   fi
 }
 
@@ -186,9 +300,15 @@ cmd_init() {
     ok "  + .gitignore ($(IFS=','; echo "${missing[*]}" | sed 's/,/, /g'))"
   fi
 
+  find_conflicts "$target"
+
   echo ""
   info "Fatto: $created file del progetto creati, $skipped già presenti; standard: $STD_CHANGED file aggiornati."
-  echo "Prossimo passo: compila i TODO in CLAUDE.md e .claude/context/project.md"
+  # In un progetto nuovo non ci sono regole del progetto da confrontare
+  local changed_flag=0
+  if [ "$STD_CHANGED" -gt 0 ] && [ "$skipped" -gt 0 ]; then changed_flag=1; fi
+  show_conflict_hint "$CONFLICTS" "$changed_flag"
+  if [ "$created" -gt 0 ]; then echo "Prossimo passo: compila i TODO in CLAUDE.md e .claude/context/project.md"; fi
 }
 
 cmd_sync() {
@@ -197,8 +317,15 @@ cmd_sync() {
   [ -d "$target/.claude" ] || fail "In '$target' non c'è la struttura Claude: esegui prima  claude-structure init"
   info "Aggiorno lo standard in: $target"
   sync_standard "$target"
+  find_conflicts "$target"
   echo ""
   info "Fatto: $STD_CHANGED file dello standard aggiornati, $STD_REMOVED rimossi. I file del progetto non sono stati toccati."
+  local changed_flag=0
+  if [ $((STD_CHANGED + STD_REMOVED)) -gt 0 ]; then changed_flag=1; fi
+  show_conflict_hint "$CONFLICTS" "$changed_flag"
+  if [ "$CONFLICTS" -eq 0 ] && [ "$changed_flag" -eq 0 ]; then
+    dim "Nessun conflitto evidente. Per un controllo completo del contenuto: /conflitti-standard in Claude Code."
+  fi
   dim "Suggerimento: per prendere prima l'ultima versione da GitHub esegui  claude-structure update"
 }
 

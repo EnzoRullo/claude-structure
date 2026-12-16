@@ -16,6 +16,12 @@
   cambi di approccio; per una nuova decisione copia `0000-template.md`.
 - `.claude/plans/`: piani di lavoro in corso.
 - `.claude/rules/` (fuori da `standard/`): regole specifiche di questo progetto.
-  Se contraddicono lo standard, vale la regola del progetto.
 - `.claude/rules/standard/`: questo standard, uguale in tutti i progetti. Non modificarlo
   nel progetto: le regole nuove o diverse vanno in `.claude/rules/`.
+
+## Conflitti tra progetto e standard
+- Le regole del progetto e lo standard coesistono: quelle del progetto possono aggiungere
+  dettagli compatibili con lo standard.
+- Se una regola del progetto **contraddice** lo standard, vale quella del progetto **solo** se
+  è registrata in `.claude/rules/eccezioni-standard.md`. Altrimenti non scegliere da solo:
+  segnala il conflitto all'utente e proponi `/conflitti-standard`.
