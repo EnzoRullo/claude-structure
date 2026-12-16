@@ -10,9 +10,11 @@ progetto/
 ├── .gitignore                    # + .claude/settings.local.json, CLAUDE.local.md
 └── .claude/
     ├── settings.json             # Permessi e impostazioni condivise del progetto
-    ├── rules/                    # Regole sempre attive (stile, convenzioni): un .md per tema
-    │   ├── code-style.md
-    │   └── git.md                #   OBBLIGATORIA: Claude non fa commit né push
+    ├── rules/                    # Regole sempre attive: un .md per tema
+    │   ├── code-style.md         #   regole di QUESTO progetto (tue)
+    │   └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
+    │       ├── git.md            #     OBBLIGATORIA: Claude non fa commit né push
+    │       └── workflow.md       #     come lavorare, dove stanno le informazioni
     ├── context/                  # Documentazione per Claude (letta quando serve)
     │   ├── project.md            #   cos'è il progetto, stack, glossario (importato in CLAUDE.md)
     │   ├── architecture.md       #   componenti e flussi
@@ -34,6 +36,25 @@ progetto/
 
 Regola pratica: ciò che viene caricato sempre (`CLAUDE.md`, `rules/`) va tenuto **breve**;
 i dettagli vanno in `context/`, che Claude apre solo quando servono.
+
+## Standard e progetto: due tipi di file
+
+| | Standard | Progetto |
+|---|---|---|
+| Dove | `.claude/rules/standard/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
+| Contenuto | il tuo modo di lavorare, uguale in tutti i progetti | informazioni e regole del singolo progetto |
+| Chi lo modifica | solo il template su GitHub | tu, nel progetto |
+| `init` | creato e **sempre riallineato** al template | creato solo se manca |
+| `sync` | **riallineato** al template | **mai toccato** |
+| `init -Force` | riallineato | sovrascritto con il template |
+
+- Non modificare i file di `standard/` nel progetto: al prossimo `sync` tornano come il template.
+  Per una regola solo di quel progetto crea un file in `.claude/rules/` (fuori da `standard/`).
+- Ogni file dello standard contiene il marcatore `claude-structure:standard`. Se un file
+  viene tolto dal template, `sync` lo elimina anche dai progetti; i file senza marcatore
+  in `standard/` non vengono mai cancellati, solo segnalati.
+- `settings.json` è del progetto: `sync` non lo modifica, ma segnala i divieti dello
+  standard (es. `git commit`, `git push`) che mancano.
 
 ## Installazione (una volta sola, non serve git)
 
@@ -67,8 +88,10 @@ bash install.sh   # macOS / Linux
 
 ## Aggiornare il proprio standard
 
-1. Modifica i file in `template/` e caricali sul repository GitHub.
-2. Su ogni PC esegui `claude-structure update`.
+1. Modifica i file in `template/.claude/rules/standard/` e caricali sul repository GitHub.
+   Ogni nuovo file dello standard deve iniziare con il marcatore (copia la prima riga di `git.md`).
+2. Su ogni PC esegui `claude-structure update` (aggiorna la copia del template sul PC).
+3. In ogni progetto esegui `claude-structure sync` (aggiorna lo standard, il resto non si tocca).
 
 Il template è unico: Windows, macOS e Linux usano la stessa cartella `template/`.
 
@@ -86,10 +109,11 @@ Uguale su tutti i sistemi:
 
 ```bash
 cd percorso/mio-progetto
-claude-structure            # crea i file mancanti (non sovrascrive niente)
-claude-structure init -Force   # sovrascrive anche i file esistenti (su macOS/Linux anche --force)
-claude-structure tree       # mostra cosa contiene il template
-claude-structure update     # scarica da GitHub l'ultima versione
+claude-structure            # crea i file mancanti e aggiorna lo standard
+claude-structure sync       # aggiorna solo lo standard, non tocca i file del progetto
+claude-structure init -Force   # sovrascrive anche i file del progetto (su macOS/Linux anche --force)
+claude-structure tree       # mostra cosa contiene il template ([standard] = file gestiti)
+claude-structure update     # scarica da GitHub l'ultima versione del template
 ```
 
 ## File dello strumento

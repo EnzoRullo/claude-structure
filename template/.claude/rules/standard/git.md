@@ -1,3 +1,5 @@
+<!-- claude-structure:standard | gestito da claude-structure, non modificarlo: si aggiorna con "claude-structure sync" -->
+
 # Git: commit e push li fa SOLO l'utente
 
 Regola obbligatoria, senza eccezioni:

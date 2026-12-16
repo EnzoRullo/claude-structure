@@ -3,12 +3,18 @@
 #
 # Uso:
 #   claude-structure                   # come "init" nella cartella corrente
-#   claude-structure init              # crea i file mancanti, non tocca quelli esistenti
-#   claude-structure init --force      # sovrascrive anche i file esistenti
-#   claude-structure init --path DIR   # usa un'altra cartella di progetto
+#   claude-structure init              # crea i file mancanti e aggiorna lo standard
+#   claude-structure init --force      # sovrascrive anche i file del progetto
+#   claude-structure sync              # aggiorna solo lo standard (.claude/rules/standard)
 #   claude-structure tree              # mostra la struttura del template
-#   claude-structure update            # scarica da GitHub l'ultima versione
+#   claude-structure update            # scarica da GitHub l'ultima versione del template
 #   claude-structure help
+# Opzione per init e sync:  --path DIR
+#
+# Due tipi di file:
+#   - standard (.claude/rules/standard/): uguali in tutti i progetti, gestiti dallo
+#     strumento e sempre sovrascritti da init e sync. Non modificarli nel progetto.
+#   - progetto (tutto il resto): creati una volta sola, poi sono tuoi.
 
 set -euo pipefail
 
@@ -23,16 +29,24 @@ SCRIPT="$(cd -P "$(dirname "$SOURCE")" && pwd)/$(basename "$SOURCE")"
 ROOT="$(cd -P "$(dirname "$SCRIPT")/.." && pwd)"
 TEMPLATE="$ROOT/template"
 
+# Cartella dello standard personale, gestita dallo strumento
+STANDARD_REL=".claude/rules/standard"
+# Testo presente in ogni file dello standard (serve a riconoscerli)
+STANDARD_MARKER="claude-structure:standard"
+
 # Righe aggiunte al .gitignore del progetto (file personali di Claude da non committare)
 GITIGNORE_LINES=(".claude/settings.local.json" "CLAUDE.local.md")
 
 if [ -t 1 ]; then
-  C_INFO=$'\033[36m'; C_OK=$'\033[32m'; C_DIM=$'\033[90m'; C_ERR=$'\033[31m'; C_END=$'\033[0m'
+  C_INFO=$'\033[36m'; C_OK=$'\033[32m'; C_UPD=$'\033[33m'; C_WARN=$'\033[35m'
+  C_DIM=$'\033[90m'; C_ERR=$'\033[31m'; C_END=$'\033[0m'
 else
-  C_INFO=""; C_OK=""; C_DIM=""; C_ERR=""; C_END=""
+  C_INFO=""; C_OK=""; C_UPD=""; C_WARN=""; C_DIM=""; C_ERR=""; C_END=""
 fi
 info() { printf '%s%s%s\n' "$C_INFO" "$*" "$C_END"; }
 ok()   { printf '%s%s%s\n' "$C_OK" "$*" "$C_END"; }
+upd()  { printf '%s%s%s\n' "$C_UPD" "$*" "$C_END"; }
+warn() { printf '%s%s%s\n' "$C_WARN" "$*" "$C_END"; }
 dim()  { printf '%s%s%s\n' "$C_DIM" "$*" "$C_END"; }
 fail() { printf '%s%s%s\n' "$C_ERR" "$*" "$C_END" >&2; exit 1; }
 
@@ -57,14 +71,87 @@ template_files() {
   (cd "$TEMPLATE" && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
 }
 
-cmd_init() {
+is_standard() {
+  case "$1" in "$STANDARD_REL"/*) return 0 ;; *) return 1 ;; esac
+}
+
+resolve_target() {
   [ -d "$TARGET" ] || fail "La cartella '$TARGET' non esiste."
+  (cd "$TARGET" && pwd)
+}
+
+# Allinea .claude/rules/standard del progetto al template.
+# Imposta STD_CHANGED e STD_REMOVED.
+STD_CHANGED=0
+STD_REMOVED=0
+sync_standard() {
+  local target="$1" rel src dst
+  STD_CHANGED=0
+  STD_REMOVED=0
+
+  while IFS= read -r rel; do
+    is_standard "$rel" || continue
+    src="$TEMPLATE/$rel"
+    dst="$target/$rel"
+    if [ -f "$dst" ]; then
+      if cmp -s "$src" "$dst"; then
+        dim "  = $rel (standard, già aggiornato)"
+        continue
+      fi
+      cp "$src" "$dst"
+      upd "  ~ $rel (standard, aggiornato)"
+    else
+      mkdir -p "$(dirname "$dst")"
+      cp "$src" "$dst"
+      ok "  + $rel (standard)"
+    fi
+    STD_CHANGED=$((STD_CHANGED + 1))
+  done < <(template_files)
+
+  # File dello standard che non esistono più nel template
+  if [ -d "$target/$STANDARD_REL" ]; then
+    while IFS= read -r rel; do
+      [ -f "$TEMPLATE/$rel" ] && continue
+      if grep -qF "$STANDARD_MARKER" "$target/$rel"; then
+        rm -f "$target/$rel"
+        upd "  - $rel (non più nello standard, rimosso)"
+        STD_REMOVED=$((STD_REMOVED + 1))
+      else
+        warn "  ! $rel non fa parte dello standard: spostalo in .claude/rules/ (fuori da standard/)"
+      fi
+    done < <(cd "$target" && find "$STANDARD_REL" -type f | LC_ALL=C sort)
+  fi
+
+  # Vecchia struttura: la regola git stava in .claude/rules/git.md
+  if [ -f "$target/.claude/rules/git.md" ] && grep -qF "commit e push li fa SOLO" "$target/.claude/rules/git.md"; then
+    warn "  ! .claude/rules/git.md è della vecchia struttura: ora la regola è in standard/git.md, puoi eliminarlo"
+  fi
+
+  # Permessi standard: segnala quelli mancanti in settings.json (non lo modifica)
+  local project_settings="$target/.claude/settings.json"
+  local template_settings="$TEMPLATE/.claude/settings.json"
+  if [ -f "$project_settings" ] && [ -f "$template_settings" ]; then
+    local rule missing=()
+    # estrae le voci di "deny" dal template (una per riga, senza dipendere da jq)
+    while IFS= read -r rule; do
+      [ -n "$rule" ] || continue
+      grep -qF "\"$rule\"" "$project_settings" || missing+=("$rule")
+    done < <(tr -d '\r' < "$template_settings" | sed -n '/"deny"[[:space:]]*:/,/\]/p' | grep -o '"[^"]*"' | grep -v '^"deny"$' | sed 's/^"//; s/"$//')
+    if [ ${#missing[@]} -gt 0 ]; then
+      warn "  ! In .claude/settings.json mancano questi divieti dello standard (aggiungili in permissions.deny):"
+      for rule in "${missing[@]}"; do warn "      \"$rule\""; done
+    fi
+  fi
+}
+
+cmd_init() {
   local target
-  target="$(cd "$TARGET" && pwd)"
+  target="$(resolve_target)"
   info "Struttura Claude in: $target"
 
   local created=0 skipped=0 rel
   while IFS= read -r rel; do
+    is_standard "$rel" && continue
     if [ -e "$target/$rel" ] && [ "$FORCE" -eq 0 ]; then
       dim "  = $rel (esiste già, lasciato com'è)"
       skipped=$((skipped + 1))
@@ -75,6 +162,8 @@ cmd_init() {
     ok "  + $rel"
     created=$((created + 1))
   done < <(template_files)
+
+  sync_standard "$target"
 
   # .gitignore: aggiunge solo le righe mancanti
   local gi="$target/.gitignore" line
@@ -98,13 +187,27 @@ cmd_init() {
   fi
 
   echo ""
-  info "Fatto: $created file creati, $skipped già presenti."
+  info "Fatto: $created file del progetto creati, $skipped già presenti; standard: $STD_CHANGED file aggiornati."
   echo "Prossimo passo: compila i TODO in CLAUDE.md e .claude/context/project.md"
+}
+
+cmd_sync() {
+  local target
+  target="$(resolve_target)"
+  [ -d "$target/.claude" ] || fail "In '$target' non c'è la struttura Claude: esegui prima  claude-structure init"
+  info "Aggiorno lo standard in: $target"
+  sync_standard "$target"
+  echo ""
+  info "Fatto: $STD_CHANGED file dello standard aggiornati, $STD_REMOVED rimossi. I file del progetto non sono stati toccati."
+  dim "Suggerimento: per prendere prima l'ultima versione da GitHub esegui  claude-structure update"
 }
 
 cmd_tree() {
   info "Template ($TEMPLATE):"
-  template_files | sed 's/^/  /'
+  local rel
+  while IFS= read -r rel; do
+    if is_standard "$rel"; then upd "  $rel   [standard]"; else echo "  $rel"; fi
+  done < <(template_files)
 }
 
 cmd_update() {
@@ -116,6 +219,7 @@ cmd_update() {
   branch="${branch:-main}"
   local url="https://raw.githubusercontent.com/$repo/$branch/install.sh"
   info "Aggiorno da $url"
+  info "Dopo l'aggiornamento, per portare lo standard in un progetto eseguici  claude-structure sync"
 
   local installer
   if command -v curl >/dev/null 2>&1; then
@@ -130,13 +234,15 @@ cmd_update() {
 }
 
 cmd_help() {
-  sed -n '2,11p' "$SCRIPT" | sed 's/^# \{0,1\}/  /'
+  # stampa il blocco di commenti iniziale (dalla riga 2 alla prima riga non commento)
+  sed -n '2,/^[^#]/p' "$SCRIPT" | sed '$d' | sed 's/^# \{0,1\}/  /'
 }
 
 case "$COMMAND" in
   init) cmd_init ;;
+  sync) cmd_sync ;;
   tree) cmd_tree ;;
   update) cmd_update ;;
   help) cmd_help ;;
-  *) fail "Comando sconosciuto: $COMMAND. Usa: init | tree | update | help" ;;
+  *) fail "Comando sconosciuto: $COMMAND. Usa: init | sync | tree | update | help" ;;
 esac
