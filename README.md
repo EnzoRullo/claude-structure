@@ -21,6 +21,7 @@ Con un solo comando ogni progetto riceve:
    - [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica)
    - [Rilascio e rollback: il piano B del deploy](#rilascio-e-rollback-il-piano-b-del-deploy)
    - [Misurare i risultati: /bilancio](#misurare-i-risultati-bilancio)
+   - [Documento operativo: chi arriva dopo](#documento-operativo-chi-arriva-dopo)
    - [Prima dello staging: /verifica-staging](#prima-dello-staging-verifica-staging)
 7. [Aggiornare lo standard](#7-aggiornare-lo-standard)
 8. [Riferimento comandi](#8-riferimento-comandi)
@@ -120,6 +121,9 @@ bash install.sh   # macOS / Linux
      prima del primo deploy in staging (vedi [Rilascio e rollback](#rilascio-e-rollback-il-piano-b-del-deploy));
    - `.claude/context/risultati.md`: i criteri di successo decisi nell'Idea (vedi
      [Misurare i risultati](#misurare-i-risultati-bilancio));
+   - `.claude/context/operativo.md`: installazione, variabili d'ambiente, servizi e costi,
+     contatti e fine vita, prima del primo deploy in staging (vedi
+     [Documento operativo](#documento-operativo-chi-arriva-dopo));
    - `.claude/rules/code-style.md`: convenzioni di questo progetto.
 4. **Non modificare** `.claude/rules/standard/`: è il tuo standard personale, gestito dallo
    strumento (vedi [capitolo 6](#6-standard-e-progetto-due-tipi-di-file)).
@@ -155,7 +159,8 @@ che la sostituisce. `context/legale.md` non arriva con `sync` (è un file del pr
 rimando a `/verifica-sicurezza` può essere corretto a mano.
 
 **File del progetto aggiunti dopo.** `sync` aggiorna solo lo standard: i file del progetto
-nuovi, come `context/legale.md`, `context/rilascio.md` e `context/risultati.md`, si
+nuovi, come `context/legale.md`, `context/rilascio.md`, `context/risultati.md` e
+`context/operativo.md`, si
 aggiungono con `claude-structure init`, che crea solo quelli mancanti e non tocca gli altri.
 Le righe nuove dei file del progetto che hai già (es. il rimando a `risultati.md` in
 `context/project.md`) non arrivano: aggiungile a mano se ti servono.
@@ -177,6 +182,7 @@ progetto/
     │       ├── git.md            #     OBBLIGATORIA: Claude non fa commit né push
     │       ├── legale.md         #     obblighi legali e privacy nei piani + principi universali
     │       ├── models.md         #     quale modello usare per quale lavoro
+    │       ├── operativo.md      #     documento operativo aggiornato con il codice, fine vita all'utente
     │       ├── rilascio.md       #     modifiche ai dati reversibili, deploy e rollback all'utente
     │       ├── risultati.md      #     criteri di successo nei piani, quando proporre /bilancio
     │       ├── sicurezza.md      #     requisiti di sicurezza nei piani + principi universali
@@ -188,6 +194,7 @@ progetto/
     │   ├── legale.md             #   ambiti e obblighi legali e privacy (dalla progettazione)
     │   ├── rilascio.md           #   rilascio, backup e rollback (piano B del deploy)
     │   ├── risultati.md          #   criteri di successo e registro dei bilanci
+    │   ├── operativo.md          #   installazione, variabili, servizi e costi, contatti, fine vita
     │   └── decisions/            #   decisioni architetturali (ADR), una per file
     │       └── 0000-template.md
     ├── plans/                    # Piani di lavoro e note tra una sessione e l'altra
@@ -198,7 +205,8 @@ progetto/
     │       ├── SKILL.md          #     coordina i controlli e scrive un solo rapporto
     │       ├── sicurezza.md      #     procedura di verifica della sicurezza
     │       ├── legale.md         #     procedura di verifica legale e privacy
-    │       └── rilascio.md       #     procedura di verifica di rilascio e rollback
+    │       ├── rilascio.md       #     procedura di verifica di rilascio e rollback
+    │       └── operativo.md      #     procedura di verifica del documento operativo
     └── agents/                   # Subagenti: un file .md per agente
         └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
             └── explore.md        #     subagente Explore su Haiku: ricerche economiche
@@ -363,11 +371,29 @@ singole persone. Le correzioni che propone diventano piani o modifiche ai criter
 il tuo sì. Anche `/verifica-staging` ricorda, tra le cose da fare dopo la messa online, i
 criteri con la loro scadenza.
 
+### Documento operativo: chi arriva dopo
+
+Come si installa, si configura e si tiene in vita il sistema, scritto per chi arriva dopo e
+per un'emergenza, quando chi lo conosce non è raggiungibile. Un solo file raccoglie anche
+chi paga i servizi e chi li rinnova, e cosa fare quando il progetto si chiude.
+
+| Dove | Tipo | Cosa fa |
+|---|---|---|
+| `.claude/context/operativo.md` | progetto | **Installazione** (prerequisiti, passi, come si vede che funziona), **configurazione** (variabili d'ambiente: nomi e dove si trova il valore, mai il valore), rimando a `rilascio.md` per deploy e ripristino più **ripartire da zero**, **servizi e costi** (costo, rinnovo, responsabile, dove sono le credenziali), **contatti**, problemi frequenti, **fine vita** (dati personali, cosa si conserva per legge, account e chiavi da chiudere, dominio, chi avvisa gli utenti), storico |
+| `.claude/rules/standard/operativo.md` | standard | Il file si aggiorna **nella stessa modifica** che cambia installazione, variabili o servizi esterni; mai valori riservati; costi, scadenze e responsabili si chiedono a te, mai inventati; sezione **Operativo** nei piani solo quando serve. Claude non chiude account, non revoca chiavi e non cancella dati per il fine vita senza una tua richiesta esplicita |
+| `/verifica-staging` | standard | Prima dello staging controlla anche il documento: voci compilate, variabili usate nel codice e assenti dalla tabella (solo i nomi), servizi trovati nel progetto e non elencati, scadenze passate o vicine, fine vita deciso |
+
+**Come si usa:** prima del primo deploy in staging compila `.claude/context/operativo.md`,
+almeno installazione, configurazione, servizi e contatti. Il fine vita si decide prima del
+lancio, quando è chiaro cosa il sistema conserva. Poi Claude tiene allineate installazione,
+variabili e servizi; contatti e responsabili li aggiorni tu, o Claude quando glieli
+comunichi.
+
 ### Prima dello staging: /verifica-staging
 
-Un solo comando, in Claude Code, prima di ogni deploy in staging. Esegue tre procedure, che
-stanno accanto alla skill (`sicurezza.md`, `legale.md` e `rilascio.md`), e scrive **un solo
-rapporto**:
+Un solo comando, in Claude Code, prima di ogni deploy in staging. Esegue quattro procedure, che
+stanno accanto alla skill (`sicurezza.md`, `legale.md`, `rilascio.md` e `operativo.md`), e
+scrive **un solo rapporto**:
 `.claude/plans/verifica-staging-AAAA-MM-GG.md`. Un secondo rapporto nello stesso giorno non
 sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
 
@@ -385,8 +411,9 @@ sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
 - **Documenti raggiungibili.** Un documento richiesto (es. informativa privacy) è ✓ solo se
   esiste **e** il prodotto ci porta davvero; se il link c'è ma non si capisce cosa lo serve, **?**.
 - **Un esito unico che conta tutto.** *Pronto*, *pronto con riserve* (ci sono **?**) o *non
-  pronto* (ci sono **✗**), con i conteggi per parte: es. "non pronto: 6 ✗ (sicurezza:
-  2 requisiti, 2 controlli; legale: 1 obbligo; rilascio: 1 modifica ai dati), 3 ?". Un controllo che non si può eseguire
+  pronto* (ci sono **✗**), con i conteggi per parte: es. "non pronto: 7 ✗ (sicurezza:
+  2 requisiti, 2 controlli; legale: 1 obbligo; rilascio: 1 modifica ai dati; operativo:
+  1 voce), 3 ?". Un controllo che non si può eseguire
   vale **?**, non ✗; un ambito legale senza risposta vale **?**; le voci non applicabili (—)
   non si contano.
 - **Domande tutte insieme.** Quello che non si vede dal codice (accessi allo staging,
@@ -394,7 +421,10 @@ sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
 - **Non installa strumenti** (controllo delle dipendenze o delle licenze) senza il tuo sì:
   se mancano, lo scrive nel rapporto.
 - **Requisiti e obblighi `dopo`** riguardano la vita dopo la messa online: il rapporto li
-  elenca come promemoria.
+  elenca come promemoria, insieme ai criteri di successo e ai servizi che scadono nei
+  prossimi 60 giorni.
+- **Variabili d'ambiente solo per nome.** Le confronta con la tabella del documento
+  operativo leggendo nel codice e nel file di esempio solo i nomi, mai `.env`.
 
 ### Conflitti tra progetto e standard
 
@@ -531,7 +561,7 @@ I comandi sono uguali su tutti i sistemi.
 | `claude-structure update` | Scarica da GitHub l'ultima versione dello strumento e del template |
 | `claude-structure help` | Mostra l'aiuto |
 | `/conflitti-standard` | **In Claude Code**, non nel terminale: mostra i conflitti tra regole del progetto e standard e ti fa decidere come gestirli |
-| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`) e il piano di rilascio e rollback (`.claude/context/rilascio.md`) e scrive un rapporto |
+| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`), il piano di rilascio e rollback (`.claude/context/rilascio.md`) e il documento operativo (`.claude/context/operativo.md`) e scrive un rapporto |
 | `/bilancio` | **In Claude Code**, dopo un rilascio importante o alla scadenza di un criterio: confronta i numeri misurati con i criteri di successo (`.claude/context/risultati.md`), scrive la voce nel registro e propone cosa decidere |
 
 | Opzione | Vale per | Significato |

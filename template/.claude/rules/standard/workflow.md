@@ -20,6 +20,8 @@
   `standard/rilascio.md`).
 - `.claude/context/risultati.md`: criteri di successo e registro dei bilanci (vedi
   `standard/risultati.md`).
+- `.claude/context/operativo.md`: installazione, variabili d'ambiente, servizi e costi,
+  contatti e fine vita (vedi `standard/operativo.md`).
 - `.claude/plans/`: piani di lavoro in corso.
 - `.claude/rules/` (fuori da `standard/`): regole specifiche di questo progetto.
 - `.claude/rules/standard/`: questo standard, uguale in tutti i progetti. Non modificarlo

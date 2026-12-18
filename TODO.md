@@ -151,21 +151,58 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
     controllo di accessibilità di base nella verifica prima dello staging, se c'è
     un'interfaccia.
 
-- [ ] **6. Documentazione e passaggio di consegne**
+- [x] **6. Documentazione e passaggio di consegne** (fatto il 2026-12-18 con i punti 7 e 9: claude-structure e presentazione)
   - **Manca:** come installare, configurare, fare il deploy e ripristinare il sistema,
     scritto per chi arriva dopo o per un'emergenza.
   - **Dove:** template (documento operativo, es. `docs/operativo.md` o sezione di
     `architecture.md`), standard (regola: aggiornarlo quando cambiano comandi o ambienti).
   - **Come:** modello con installazione, variabili d'ambiente (nomi, mai valori), deploy,
     ripristino da backup, contatti.
+  - **Piano deciso (2026-12-18), insieme ai punti 7 e 9:**
+    - Decisioni: **un solo file di progetto** `context/operativo.md`; **regola separata**
+      `standard/operativo.md`; **quarta procedura** in `/verifica-staging`; nella
+      presentazione, **note nell'Idea e nel Monitoraggio**.
+    - [x] `template/.claude/context/operativo.md` (progetto), scritto per chi arriva dopo o
+      per un'emergenza: ultimo aggiornamento; **installazione** (prerequisiti, passi, come si
+      vede che funziona); **configurazione** (tabella variabili d'ambiente: nome, a cosa
+      serve, obbligatoria, ambienti, dove si trova il valore, mai il valore); **deploy e
+      ripristino** che rimandano a `rilascio.md` senza ripeterlo, più "ripartire da zero"
+      (rifare l'ambiente se si perde tutto); **servizi e costi** (punto 7: servizio, a cosa
+      serve, costo, rinnovo o scadenza, responsabile, dove sono le credenziali: il posto, mai
+      le credenziali); **contatti e responsabilità** (chi risponde se il sistema si ferma,
+      sostituto, chi ha le chiavi); **fine vita** (punto 9: dati personali da cancellare o
+      restituire con rimando a `legale.md`, account e chiavi da chiudere, domini, cosa si
+      conserva per legge e per quanto, chi avvisa gli utenti); "Storico delle modifiche".
+    - [x] `template/.claude/context/project.md`: una riga che rimanda a `operativo.md`.
+    - [x] `template/.claude/rules/standard/operativo.md`: aggiornare il file quando cambiano
+      comandi di installazione, variabili d'ambiente, servizi esterni o responsabili (nella
+      stessa modifica); solo nomi e posti, mai valori o credenziali; un servizio nuovo a
+      pagamento o con scadenza va in tabella con costo e responsabile chiesti all'utente,
+      mai inventati; sezione o riga **Operativo** nei piani e nelle modifiche solo quando
+      serve; Claude non chiude account, non revoca chiavi e non cancella dati per il fine
+      vita senza una richiesta esplicita.
+    - [x] Skill: `verifica-staging/operativo.md` (installazione con i passi, variabili
+      elencate senza valori e confrontate con quelle usate nel codice e in `.env.example`,
+      ogni servizio con costo, rinnovo e responsabile, contatti, fine vita come domanda);
+      `SKILL.md` con la quarta parte nel rapporto e nei conteggi dell'esito.
+    - [x] `workflow.md`: riga per `context/operativo.md`. Script: nessuna modifica attesa
+      (controllare).
+    - [x] README: sezione "Documento operativo", albero dei file, quattro procedure.
+    - [x] Prova con `init` e `sync` e test della skill su un progetto di prova.
+    - [x] Presentazione "Il ciclo di un progetto": nell'Idea i confini dopo il lancio (chi
+      paga, chi rinnova, chi risponde); nel Monitoraggio una sotto-pagina sul passaggio di
+      consegne e sul fine vita; voci nuove nel glossario. Fatto: campo "Dopo il lancio"
+      nella scheda (`#idea-scheda`), `#monitoraggio-consegne` con il controllo in sei
+      domande e i cinque passi del fine vita, tre voci nel glossario.
 
-- [ ] **7. Costi e responsabilità dopo il lancio**
+- [x] **7. Costi e responsabilità dopo il lancio** (fatto il 2026-12-18 con il punto 6)
   - **Manca:** chi paga hosting e servizi e quanto, chi rinnova il dominio, chi ha le chiavi
     di accesso, chi risponde se il sistema si ferma.
   - **Dove:** template (`context/project.md` o file dedicato), presentazione (confini
     nell'Idea).
   - **Come:** tabella servizio / costo mensile / scadenza / responsabile / dove sono le
     credenziali (il posto, mai le credenziali).
+  - **Piano:** insieme al punto 6 (sezione "Servizi e costi" di `context/operativo.md`).
 
 ## Priorità bassa
 
@@ -175,8 +212,9 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
   - **Dove:** template (`CHANGELOG.md`), standard (regola: a fine lavoro proporre la voce
     del changelog insieme al messaggio di commit).
 
-- [ ] **9. Fine vita del progetto**
+- [x] **9. Fine vita del progetto** (fatto il 2026-12-18 con il punto 6)
   - **Manca:** cosa fare quando un servizio si chiude: cancellare o restituire i dati
     personali, chiudere account, chiavi e domini, conservare ciò che la legge richiede.
   - **Dove:** template (sezione nel documento operativo del punto 6), presentazione
     (nota nella fase Monitoraggio).
+  - **Piano:** insieme al punto 6 (sezione "Fine vita" di `context/operativo.md`).
