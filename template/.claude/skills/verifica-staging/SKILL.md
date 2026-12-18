@@ -1,7 +1,7 @@
 ---
 # claude-structure:standard | gestito da claude-structure, non modificarlo: si aggiorna con "claude-structure sync"
 name: verifica-staging
-description: Controllo unico prima di un deploy in staging. Verifica i requisiti di sicurezza (.claude/context/sicurezza.md), gli obblighi legali e privacy (.claude/context/legale.md), il piano di rilascio e rollback (.claude/context/rilascio.md), il documento operativo (.claude/context/operativo.md) e i percorsi chiave con l'accessibilità (.claude/context/utenti.md) portando una prova per ciascuno, aggiunge i controlli universali (segreti, dipendenze, licenze, dati personali, tracciamento, modifiche ai dati reversibili, variabili d'ambiente documentate, servizi con costo e responsabile, prove con persone, controlli di base di accessibilità) e scrive un solo rapporto con un esito unico. Usala prima di ogni deploy in staging o quando l'utente chiede di verificare sicurezza, privacy, licenze, backup, rollback, documentazione operativa, prove con utenti o accessibilità del progetto.
+description: Controllo unico prima di un deploy in staging. Verifica i requisiti di sicurezza (.claude/context/sicurezza.md), gli obblighi legali e privacy (.claude/context/legale.md), il piano di rilascio e rollback (.claude/context/rilascio.md) con le versioni (CHANGELOG.md), il documento operativo (.claude/context/operativo.md) e i percorsi chiave con l'accessibilità (.claude/context/utenti.md) portando una prova per ciascuno, aggiunge i controlli universali (segreti, dipendenze, licenze, dati personali, tracciamento, modifiche ai dati reversibili, note di rilascio aggiornate, variabili d'ambiente documentate, servizi con costo e responsabile, prove con persone, controlli di base di accessibilità) e scrive un solo rapporto con un esito unico. Usala prima di ogni deploy in staging o quando l'utente chiede di verificare sicurezza, privacy, licenze, backup, rollback, versioni, documentazione operativa, prove con utenti o accessibilità del progetto.
 ---
 
 # Verifica prima dello staging
@@ -10,7 +10,8 @@ Il tuo compito è **controllare, non correggere**: non modificare il codice, non
 né deploy, backup o ripristini, non installare strumenti e non contattare persone. Scrivi
 solo il rapporto e, se serve, queste sezioni dei file di contesto: "Rischi segnalati da
 valutare" in `sicurezza.md`; "Obblighi segnalati da valutare" e "Da verificare con un
-esperto" in `legale.md`. `rilascio.md`, `operativo.md` e `utenti.md` non si modificano.
+esperto" in `legale.md`. `rilascio.md`, `operativo.md`, `utenti.md` e `CHANGELOG.md` non si
+modificano.
 
 Le verifiche sono cinque, ognuna con la sua procedura in un file accanto a questo:
 - **Sicurezza**: `.claude/skills/verifica-staging/sicurezza.md`;
@@ -46,7 +47,8 @@ non sovrascriverlo: aggiungi `-2`, `-3`, ... (es. `verifica-staging-2026-12-18-2
 2. **Sicurezza**: le voci elencate in fondo alla procedura di sicurezza;
 3. **Legale e privacy**: le voci elencate in fondo alla procedura legale, con la nota
    "Verifica della presenza delle misure, non consulenza legale";
-4. **Rilascio e rollback**: le voci elencate in fondo alla procedura di rilascio;
+4. **Rilascio e rollback**: le voci elencate in fondo alla procedura di rilascio, con
+   versione e note di rilascio;
 5. **Documento operativo**: le voci elencate in fondo alla procedura operativa;
 6. **Persone e accessibilità**: le voci elencate in fondo alla procedura di persone e
    accessibilità (se il progetto non ha un'interfaccia, una riga: "non applicabile" e il motivo);
@@ -57,5 +59,5 @@ non sovrascriverlo: aggiungi `-2`, `-3`, ... (es. `verifica-staging-2026-12-18-2
    servizi di `operativo.md` che scadono nei prossimi 60 giorni.
 
 Infine riassumi all'utente in poche righe: esito, **✗** da correggere, domande aperte,
-obblighi che attendono un esperto, se il rollback è stato provato e le variabili
+obblighi che attendono un esperto, se il rollback è stato provato, le note di rilascio mancanti e le variabili
 d'ambiente o i servizi non documentati, i percorsi chiave non provati con persone. Non fare commit.

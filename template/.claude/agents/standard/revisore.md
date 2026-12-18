@@ -68,6 +68,9 @@ già contati la skill: se ne trovi la causa nel codice, scrivila nella voce gius
    una cosa toccata e non gestita è **?**, una contraddizione evidente con un requisito è **✗**.
    Se il file di contesto di un argomento toccato è ancora `TODO`, è un **?** per quel file
    (uno solo, non uno per ogni cosa toccata).
+   Se `CHANGELOG.md` è tra le modifiche, una versione già rilasciata riscritta è **✗** (vedi
+   `standard/versioni.md`); la voce per le modifiche nuove la propone la skill dopo, non
+   chiederla qui.
 
 ## Come rispondi
 - Per ogni voce: l'esito e, per ogni problema, `percorso:riga`, cosa non va e perché, in una

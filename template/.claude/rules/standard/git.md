@@ -14,6 +14,8 @@ Regola obbligatoria, senza eccezioni:
 
 Cosa puoi fare:
 - Modificare i file e lasciarli come modifiche non committate.
-- Usare comandi git in sola lettura: `git status`, `git diff`, `git log`, `git show`, `git blame`.
+- Usare comandi git in sola lettura: `git status`, `git diff`, `git log`, `git show`, `git blame`,
+  `git tag -l` (elenca i tag, non li crea).
 - A fine lavoro, proporre un messaggio di commit e i comandi da eseguire:
-  sarà l'utente a eseguirli.
+  sarà l'utente a eseguirli. Insieme al messaggio proponi la voce del changelog (vedi
+  `standard/versioni.md`); per un rilascio proponi anche il comando del tag.

@@ -20,6 +20,7 @@ Con un solo comando ogni progetto riceve:
    - [Sicurezza: requisiti e verifica](#sicurezza-requisiti-e-verifica)
    - [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica)
    - [Rilascio e rollback: il piano B del deploy](#rilascio-e-rollback-il-piano-b-del-deploy)
+   - [Versioni e note di rilascio: CHANGELOG.md](#versioni-e-note-di-rilascio-changelogmd)
    - [Misurare i risultati: /bilancio](#misurare-i-risultati-bilancio)
    - [Documento operativo: chi arriva dopo](#documento-operativo-chi-arriva-dopo)
    - [Persone e accessibilità: provare con chi lo userà](#persone-e-accessibilità-provare-con-chi-lo-userà)
@@ -121,6 +122,8 @@ bash install.sh   # macOS / Linux
      (vedi [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica));
    - `.claude/context/rilascio.md`: come si rilascia e come si torna alla versione precedente,
      prima del primo deploy in staging (vedi [Rilascio e rollback](#rilascio-e-rollback-il-piano-b-del-deploy));
+   - `CHANGELOG.md`: come si numerano le versioni (semver, data o altro) e la prima voce
+     (vedi [Versioni e note di rilascio](#versioni-e-note-di-rilascio-changelogmd));
    - `.claude/context/risultati.md`: i criteri di successo decisi nell'Idea (vedi
      [Misurare i risultati](#misurare-i-risultati-bilancio));
    - `.claude/context/operativo.md`: installazione, variabili d'ambiente, servizi e costi,
@@ -174,10 +177,12 @@ rimando a `/verifica-sicurezza` può essere corretto a mano.
 
 **File del progetto aggiunti dopo.** `sync` aggiorna solo lo standard: i file del progetto
 nuovi, come `context/legale.md`, `context/rilascio.md`, `context/risultati.md` e
-`context/operativo.md`, `context/utenti.md` e lo script dei controlli `.githooks/pre-commit`, si
+`context/operativo.md`, `context/utenti.md`, `CHANGELOG.md` e lo script dei controlli `.githooks/pre-commit`, si
 aggiungono con `claude-structure init`, che crea solo quelli mancanti e non tocca gli altri.
 Le righe nuove dei file del progetto che hai già (es. il rimando a `risultati.md` in
-`context/project.md`) non arrivano: aggiungile a mano se ti servono.
+`context/project.md`) non arrivano: aggiungile a mano se ti servono. Se il progetto ha già un
+changelog con un altro nome (es. `HISTORY.md`), `init` crea comunque `CHANGELOG.md`:
+cancellalo, Claude segue quello che c'era.
 
 ---
 
@@ -186,6 +191,7 @@ Le righe nuove dei file del progetto che hai già (es. il rimando a `risultati.m
 ```
 progetto/
 ├── CLAUDE.md                     # Informazioni del progetto: Claude lo carica a ogni sessione
+├── CHANGELOG.md                  # Versioni e cosa cambia in ognuna (tuo)
 ├── .gitignore                    # + .claude/settings.local.json, CLAUDE.local.md
 ├── .gitattributes                # + .githooks/* con fine riga LF
 ├── .githooks/
@@ -205,6 +211,7 @@ progetto/
     │       ├── risultati.md      #     criteri di successo nei piani, quando proporre /bilancio
     │       ├── sicurezza.md      #     requisiti di sicurezza nei piani + principi universali
     │       ├── utenti.md         #     controlli di base di accessibilità, prove con persone proposte
+    │       ├── versioni.md       #     voce del changelog con il commit, numero e tag al rilascio
     │       └── workflow.md       #     come lavorare, dove stanno le informazioni
     ├── context/                  # Documentazione per Claude (letta quando serve)
     │   ├── project.md            #   cos'è il progetto, stack, glossario (importato in CLAUDE.md)
@@ -226,7 +233,7 @@ progetto/
     │       ├── SKILL.md          #     coordina i controlli e scrive un solo rapporto
     │       ├── sicurezza.md      #     procedura di verifica della sicurezza
     │       ├── legale.md         #     procedura di verifica legale e privacy
-    │       ├── rilascio.md       #     procedura di verifica di rilascio e rollback
+    │       ├── rilascio.md       #     procedura di verifica di rilascio, rollback e versioni
     │       ├── operativo.md      #     procedura di verifica del documento operativo
     │       └── utenti.md         #     procedura di verifica di persone e accessibilità
     └── agents/                   # Subagenti: un file .md per agente
@@ -375,6 +382,22 @@ prova il rollback in staging, annotando data ed esito. Durante lo sviluppo i pia
 toccano dati salvati dicono se le modifiche sono reversibili. Quando cambiano ambienti o
 passi, aggiorna il file e riprova il rollback.
 
+### Versioni e note di rilascio: CHANGELOG.md
+
+Ogni versione ha un numero e dice cosa cambia, per chi usa il progetto. Serve anche al
+rollback: si sa a quale versione tornare e cosa si perde.
+
+| Dove | Tipo | Cosa fa |
+|---|---|---|
+| `CHANGELOG.md` | progetto | **Numerazione** scelta da te (semver `1.4.2` proposto, oppure la data `2026.12.18` per un sito senza versioni pubbliche) e formato del tag git; sezione **Non rilasciato** in cima, poi una sezione per versione con data e i gruppi Aggiunto, Cambiato, Corretto, Rimosso, Sicurezza. Formato [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) |
+| `.claude/rules/standard/versioni.md` | standard | Con il messaggio di commit Claude propone anche la **voce del changelog** (la scrive solo con il tuo sì, così entra nello stesso commit), o "nessuna voce" con il motivo. Al rilascio propone il numero, sposta le voci, aggiorna il numero nei file del progetto (es. `package.json`) e ti dà il comando del tag, che lanci tu. Le versioni già rilasciate non si riscrivono. Un changelog che il progetto aveva già si segue così com'è |
+| `/verifica-staging` | standard | Nella procedura di rilascio controlla che la numerazione sia scelta, che "Non rilasciato" copra le modifiche dall'ultima versione, che `rilascio.md` dica a quale versione si torna (e che il tag ci sia) e che il numero nei file coincida |
+
+**Come si usa:** all'inizio scegli la numerazione in `CHANGELOG.md`. A ogni commit accetta o
+correggi la voce proposta. Quando rilasci, chiedi a Claude di preparare la versione: numero,
+voci spostate e comando del tag. In `rilascio.md`, "Come si torna indietro" indica la
+versione a cui tornare.
+
 ### Misurare i risultati: /bilancio
 
 Il monitoraggio dice se il prodotto **funziona**; il bilancio dice se **serve**. I criteri di
@@ -475,7 +498,7 @@ scrive **un solo rapporto**:
 `.claude/plans/verifica-staging-AAAA-MM-GG.md`. Un secondo rapporto nello stesso giorno non
 sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
 
-- **Controlla e non corregge nulla.** Non esegue deploy, backup né ripristini. Scrive solo il rapporto e le segnalazioni in "Rischi
+- **Controlla e non corregge nulla.** Non esegue deploy, backup né ripristini, non crea tag e non scrive nel changelog. Scrive solo il rapporto e le segnalazioni in "Rischi
   segnalati da valutare" (`sicurezza.md`), "Obblighi segnalati da valutare" e "Da verificare
   con un esperto" (`legale.md`): per ogni obbligo `esperto` non ancora verificato aggiunge lì
   la domanda per il consulente.
@@ -644,7 +667,7 @@ I comandi sono uguali su tutti i sistemi.
 | `claude-structure update` | Scarica da GitHub l'ultima versione dello strumento e del template |
 | `claude-structure help` | Mostra l'aiuto |
 | `/conflitti-standard` | **In Claude Code**, non nel terminale: mostra i conflitti tra regole del progetto e standard e ti fa decidere come gestirli |
-| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`), il piano di rilascio e rollback (`.claude/context/rilascio.md`), il documento operativo (`.claude/context/operativo.md`) e persone e accessibilità (`.claude/context/utenti.md`) e scrive un rapporto |
+| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`), il piano di rilascio e rollback (`.claude/context/rilascio.md`) con le versioni (`CHANGELOG.md`), il documento operativo (`.claude/context/operativo.md`) e persone e accessibilità (`.claude/context/utenti.md`) e scrive un rapporto |
 | `/revisione` | **In Claude Code**, a fine lavoro prima del commit: esegue i controlli automatici (`.githooks/pre-commit`), fa rileggere le modifiche al subagente revisore e scrive un esito breve in chat |
 | `/bilancio` | **In Claude Code**, dopo un rilascio importante o alla scadenza di un criterio: confronta i numeri misurati con i criteri di successo (`.claude/context/risultati.md`), scrive la voce nel registro e propone cosa decidere |
 

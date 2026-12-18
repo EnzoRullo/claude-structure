@@ -27,6 +27,7 @@
   contatti e fine vita (vedi `standard/operativo.md`).
 - `.claude/context/utenti.md`: percorsi chiave, accessibilità e prove con persone (vedi
   `standard/utenti.md`).
+- `CHANGELOG.md`: versioni e cosa cambia in ognuna (vedi `standard/versioni.md`).
 - `.claude/plans/`: piani di lavoro in corso.
 - `.claude/rules/` (fuori da `standard/`): regole specifiche di questo progetto.
 - `.claude/rules/standard/`: questo standard, uguale in tutti i progetti. Non modificarlo

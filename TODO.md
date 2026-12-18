@@ -270,11 +270,35 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
 
 ## Priorità bassa
 
-- [ ] **8. Versioni e note di rilascio**
+- [x] **8. Versioni e note di rilascio** (fatto il 2026-12-18: claude-structure e presentazione)
   - **Manca:** numerazione delle versioni e registro di cosa cambia in ognuna (utile anche
     per il rollback del punto 2).
   - **Dove:** template (`CHANGELOG.md`), standard (regola: a fine lavoro proporre la voce
     del changelog insieme al messaggio di commit).
+  - **Piano deciso (2026-12-18):**
+    - Decisioni: **`CHANGELOG.md` in radice** (file di progetto, formato "Keep a Changelog"
+      in italiano); **numerazione scelta nel file**, semver proposto; **regola separata**
+      `standard/versioni.md`; **controlli nella procedura di rilascio** di
+      `/verifica-staging` (niente sesta procedura); approfondimento nella fase Deploy.
+    - [x] `template/CHANGELOG.md` (progetto): come si numera (semver di default, oppure
+      data o altro), sezione **Non rilasciato** in cima, una sezione per versione con data,
+      gruppi Aggiunto / Cambiato / Corretto / Rimosso / Sicurezza; voci scritte per chi usa
+      il progetto, non per chi lo sviluppa.
+    - [x] `template/.claude/rules/standard/versioni.md`: a fine lavoro proporre la voce in
+      "Non rilasciato" insieme al messaggio di commit (scritta solo con il sì
+      dell'utente); cosa non va nel changelog; prima di un rilascio proporre il numero
+      secondo la numerazione scelta, spostare le voci e suggerire il tag git (lo esegue
+      l'utente); collegamento con `rilascio.md`: il rollback dice a quale versione tornare.
+    - [x] `verifica-staging/rilascio.md`: controlli sulla versione (numerazione scelta,
+      voci in "Non rilasciato" coerenti con le modifiche, versione precedente nota per il
+      rollback); `SKILL.md` aggiornato.
+    - [x] `workflow.md`, `git.md` (puntatore al changelog nella proposta di commit),
+      `context/rilascio.md` (versione a cui si torna), `revisore`. README. Script:
+      controllare che un file in radice sia gestito da `init` e ignorato da `sync`.
+    - [x] Prova con `init` e `sync` e test con tester su un progetto di prova.
+    - [x] Presentazione: approfondimento `#deploy-versioni` "Versioni e note di rilascio"
+      (numero in tre parti, note per chi usa il prodotto, scritte mentre si lavora, la via
+      del ritorno) con l'esercizio "che numero dai?"; tre voci nuove nel glossario.
 
 - [x] **9. Fine vita del progetto** (fatto il 2026-12-18 con il punto 6)
   - **Manca:** cosa fare quando un servizio si chiude: cancellare o restituire i dati

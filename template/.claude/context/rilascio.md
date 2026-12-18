@@ -41,7 +41,8 @@ in servizi esterni).
 - **Ultima prova di ripristino:** TODO (AAAA-MM-GG, esito)
 
 ## Come si torna indietro
-- **Codice:** TODO (es. ripubblicare la versione precedente con ..., quale versione)
+- **Codice:** TODO (es. ripubblicare la versione precedente con ...; a quale versione si
+  torna: il numero e il tag dell'ultima versione buona in `CHANGELOG.md`)
 - **Dati:** TODO (migrazione inversa, ripristino del backup, oppure "nessun dato toccato")
 - **Tempo massimo accettabile per tornare indietro:** TODO (es. 30 minuti)
 - **Dati persi al ripristino:** TODO (es. quelli inseriti tra il backup e il rollback: come
