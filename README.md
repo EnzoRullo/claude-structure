@@ -17,6 +17,7 @@ Con un solo comando ogni progetto riceve:
 4. [Usarlo in un progetto esistente](#4-usarlo-in-un-progetto-esistente)
 5. [La struttura creata](#5-la-struttura-creata)
 6. [Standard e progetto: due tipi di file](#6-standard-e-progetto-due-tipi-di-file)
+   - [Sicurezza: requisiti e verifica](#sicurezza-requisiti-e-verifica)
 7. [Aggiornare lo standard](#7-aggiornare-lo-standard)
 8. [Riferimento comandi](#8-riferimento-comandi)
 9. [Risoluzione problemi](#9-risoluzione-problemi)
@@ -107,6 +108,8 @@ bash install.sh   # macOS / Linux
    - `CLAUDE.md`: comandi principali (installazione, avvio, test, lint) e note del progetto;
    - `.claude/context/project.md`: nome, scopo, stack, struttura del codice, glossario;
    - `.claude/context/architecture.md`: componenti e flussi (quando il progetto cresce);
+   - `.claude/context/sicurezza.md`: i requisiti di sicurezza decisi in fase di progettazione
+     (vedi [Sicurezza: requisiti e verifica](#sicurezza-requisiti-e-verifica));
    - `.claude/rules/code-style.md`: convenzioni di questo progetto.
 4. **Non modificare** `.claude/rules/standard/`: è il tuo standard personale, gestito dallo
    strumento (vedi [capitolo 6](#6-standard-e-progetto-due-tipi-di-file)).
@@ -145,22 +148,25 @@ progetto/
 ├── CLAUDE.md                     # Informazioni del progetto: Claude lo carica a ogni sessione
 ├── .gitignore                    # + .claude/settings.local.json, CLAUDE.local.md
 └── .claude/
-    ├── settings.json             # Modelli (Sonnet + advisor Opus) e permessi (blocca git commit/push e .env)
+    ├── settings.json             # Modelli (Sonnet + advisor Opus) e permessi (blocca git commit/push, .env e chiavi)
     ├── rules/                    # Regole sempre attive: un .md per tema
     │   ├── code-style.md         #   convenzioni di QUESTO progetto (tue)
     │   ├── eccezioni-standard.md #   eccezioni allo standard approvate per QUESTO progetto
     │   └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
     │       ├── git.md            #     OBBLIGATORIA: Claude non fa commit né push
     │       ├── models.md         #     quale modello usare per quale lavoro
+    │       ├── sicurezza.md      #     requisiti di sicurezza nei piani + principi universali
     │       └── workflow.md       #     come lavorare, dove stanno le informazioni
     ├── context/                  # Documentazione per Claude (letta quando serve)
     │   ├── project.md            #   cos'è il progetto, stack, glossario (importato in CLAUDE.md)
     │   ├── architecture.md       #   componenti e flussi
+    │   ├── sicurezza.md          #   requisiti di sicurezza del progetto (dalla progettazione)
     │   └── decisions/            #   decisioni architetturali (ADR), una per file
     │       └── 0000-template.md
     ├── plans/                    # Piani di lavoro e note tra una sessione e l'altra
     ├── skills/                   # Skill del progetto: una cartella per skill con SKILL.md
-    │   └── conflitti-standard/   #   STANDARD: skill /conflitti-standard (gestita da claude-structure)
+    │   ├── conflitti-standard/   #   STANDARD: skill /conflitti-standard (gestita da claude-structure)
+    │   └── verifica-sicurezza/   #   STANDARD: skill /verifica-sicurezza (gestita da claude-structure)
     └── agents/                   # Subagenti: un file .md per agente
         └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
             └── explore.md        #     subagente Explore su Haiku: ricerche economiche
@@ -205,7 +211,7 @@ Le regole che dicono a Claude quando usare cosa sono in `.claude/rules/standard/
 
 | | Standard | Progetto |
 |---|---|---|
-| Dove | `.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
+| Dove | `.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`, `.claude/skills/verifica-sicurezza/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
 | Contenuto | il tuo modo di lavorare, uguale in tutti i progetti | informazioni e regole del singolo progetto |
 | Chi lo modifica | solo il template su GitHub | tu, nel progetto |
 | `init` | creato e **sempre riallineato** al template | creato solo se manca |
@@ -226,6 +232,60 @@ Le regole che dicono a Claude quando usare cosa sono in `.claude/rules/standard/
   standard (es. `git commit`, `git push`) e le impostazioni dei modelli (`model`,
   `advisorModel`) che mancano. Non possono stare in `standard/` perché Claude Code
   li legge solo da `settings.json`.
+
+### Sicurezza: requisiti e verifica
+
+claude-structure parte dallo sviluppo: i rischi di sicurezza si decidono prima, in fase di
+progettazione. Lo strumento li **riceve**, li fa rispettare durante il lavoro e li **verifica**
+prima del deploy in staging. Vale per qualunque tipo di progetto, non solo per i siti.
+
+| Dove | Tipo | Cosa fa |
+|---|---|---|
+| `.claude/context/sicurezza.md` | progetto | Tabella dei requisiti: ID, rischio, misura decisa, quando si verifica (`sviluppo`, `staging`, `dopo`) e come (`test`, `codice`, `configurazione`, `domanda`). Più l'elenco dei rischi segnalati da valutare |
+| `.claude/rules/standard/sicurezza.md` | standard | Ogni piano in `.claude/plans/` indica quali requisiti tocca e li verifica prima di chiudersi. Claude segnala i rischi non previsti senza decidere da solo. Pochi principi validi ovunque (segreti, dati esterni, permessi minimi, dipendenze) |
+| `/verifica-sicurezza` | standard | Prima dello staging: controlla **tutti** i requisiti con una prova per ciascuno, cerca segreti nei file versionati, controlla le dipendenze e scrive un rapporto in `.claude/plans/` |
+
+**Come si usa:**
+1. All'avvio del progetto riporta i requisiti in `.claude/context/sicurezza.md`. Se hai già un
+   documento di progetto, indicalo a Claude: ricava la tabella e te la fa confermare.
+2. Durante lo sviluppo non serve fare niente: i piani di lavoro collegano da soli attività e requisiti.
+3. Prima di ogni deploy in staging, in Claude Code esegui `/verifica-sicurezza` e correggi
+   le voci segnate **✗**.
+4. Quando Claude segnala un rischio nuovo, decidi tu se diventa un requisito.
+
+**Se i requisiti cambiano durante lo sviluppo.** Da quando inizia lo sviluppo fa testo
+`.claude/context/sicurezza.md`: il documento di progetto resta la fotografia iniziale.
+Ogni modifica, approvata da te, aggiorna la tabella e lo **Storico delle modifiche** (data,
+cosa, perché). I piani che avevano già verificato quel requisito vengono segnati *da
+riverificare*, e `/verifica-sicurezza` li ricontrolla con la misura nuova. Ogni piano che
+introduce dati, utenti, accessi o servizi nuovi dice anche se questi cambiano i rischi.
+Le scelte importanti, come rinunciare a una misura, finiscono anche in `context/decisions/`.
+
+**Decisioni e modifiche senza piano.** Ogni nuova decisione in `context/decisions/` ha una
+voce **Sicurezza** (requisiti toccati, oppure "nessun effetto" con il motivo). Una modifica
+fatta senza piano che tocca accessi, dati esterni, segreti, dipendenze o configurazione si
+chiude con una riga **Sicurezza**. La regola sta nello standard, quindi vale anche nei
+progetti esistenti dopo `sync`; la voce nel modello `0000-template.md` arriva solo nei
+progetti nuovi.
+
+Sono istruzioni per Claude, non blocchi automatici: il punto in cui tutto viene comunque
+riallineato è `/verifica-sicurezza`, da eseguire prima di ogni deploy in staging.
+
+**Cosa fa `/verifica-sicurezza`, in dettaglio:**
+- **Controlla e non corregge nulla.** Scrive solo il rapporto e le segnalazioni in "Rischi
+  segnalati da valutare".
+- **I segreti non vengono mai mostrati.** La ricerca nei file versionati (anche quelli solo
+  in stage) stampa solo file e numero di riga, quindi il valore non arriva nemmeno a Claude.
+  Nel rapporto compaiono file, riga e tipo (es. "chiave API"), mai il valore. `.env` e i
+  file esclusi in `settings.json` non vengono letti.
+- **L'esito conta tutto.** *Pronto*, *pronto con riserve* (ci sono **?**) o *non pronto*
+  (ci sono **✗**). I conteggi sommano requisiti e controlli universali, indicati a parte:
+  es. "non pronto: 4 ✗ (2 requisiti, 2 controlli universali), 1 ?". Un controllo che non si
+  può eseguire, come quello sulle dipendenze senza uno strumento, vale **?**, non ✗.
+- **Non installa strumenti** senza il tuo sì: se manca un controllo delle dipendenze, lo
+  scrive nel rapporto.
+- **I requisiti `dopo`** (aggiornamenti, allarmi, ...) riguardano la vita dopo la messa
+  online: il rapporto li elenca come promemoria.
 
 ### Conflitti tra progetto e standard
 
@@ -279,6 +339,7 @@ I file dello standard sono nel repository, in:
 template/.claude/rules/standard/                 ← regole
 template/.claude/agents/standard/                ← subagenti
 template/.claude/skills/conflitti-standard/      ← skill per gestire i conflitti
+template/.claude/skills/verifica-sicurezza/      ← skill per la verifica di sicurezza
 ```
 
 Ogni **nuovo** file dello standard deve contenere il marcatore `claude-structure:standard`:
@@ -360,6 +421,7 @@ I comandi sono uguali su tutti i sistemi.
 | `claude-structure update` | Scarica da GitHub l'ultima versione dello strumento e del template |
 | `claude-structure help` | Mostra l'aiuto |
 | `/conflitti-standard` | **In Claude Code**, non nel terminale: mostra i conflitti tra regole del progetto e standard e ti fa decidere come gestirli |
+| `/verifica-sicurezza` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di `.claude/context/sicurezza.md` e scrive un rapporto |
 
 | Opzione | Vale per | Significato |
 |---|---|---|
@@ -460,3 +522,6 @@ Il repository deve essere **pubblico**, perché il download avviene senza autent
   produce un errore. `claude-structure.ps1` invece ha bisogno del BOM, perché contiene
   lettere accentate e Windows PowerShell 5.1 lo leggerebbe male.
 - Gli script bash devono avere fine riga LF (garantito da `.gitattributes`).
+- Le cartelle dello standard sono elencate a mano in **due** punti: `$standardDirs` in
+  `claude-structure.ps1` e `STANDARD_DIRS` in `bin/claude-structure`. Una nuova skill o una
+  nuova cartella dello standard va aggiunta in entrambi, oltre che nel capitolo 6.

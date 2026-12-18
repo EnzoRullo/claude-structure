@@ -61,7 +61,8 @@ template nel repository `claude-structure` e poi eseguito `claude-structure upda
 
 ## 6. Applica e riepiloga
 - Modifica **solo** i file del progetto. **Mai** i file nelle cartelle `standard/`
-  (`.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`).
+  (`.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`,
+  `.claude/skills/verifica-sicurezza/`).
 - Formato di ogni voce in `eccezioni-standard.md` (l'oggetto in grassetto serve a
   `claude-structure sync` per riconoscerla):
   `- **<oggetto>** — <cosa vale nel progetto>. Motivo: <motivo>. (AAAA-MM-GG)`

@@ -8,6 +8,8 @@
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./secrets/**)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(gh pr create:*)"

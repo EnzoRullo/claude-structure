@@ -14,6 +14,7 @@
 - `.claude/context/architecture.md`: componenti e flussi. Leggilo prima di modifiche strutturali.
 - `.claude/context/decisions/`: decisioni già prese (ADR). Consultale prima di proporre
   cambi di approccio; per una nuova decisione copia `0000-template.md`.
+- `.claude/context/sicurezza.md`: requisiti di sicurezza del progetto (vedi `standard/sicurezza.md`).
 - `.claude/plans/`: piani di lavoro in corso.
 - `.claude/rules/` (fuori da `standard/`): regole specifiche di questo progetto.
 - `.claude/rules/standard/`: questo standard, uguale in tutti i progetti. Non modificarlo
