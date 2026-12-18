@@ -20,4 +20,9 @@ storico"), oppure "nessun effetto" e il motivo in una riga.
 Obblighi di `.claude/context/legale.md` toccati e come, oppure "nessun effetto" e il motivo
 in una riga.
 
+## Rilascio
+Se cambia come si rilascia o si torna indietro (`.claude/context/rilascio.md`) e, per le
+modifiche ai dati salvati, se sono reversibili e come; oppure "nessun effetto" e il motivo
+in una riga.
+
 <!-- Copia questo file come 0001-titolo-breve.md per ogni nuova decisione. -->

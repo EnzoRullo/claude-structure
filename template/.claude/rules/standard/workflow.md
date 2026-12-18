@@ -16,6 +16,8 @@
   cambi di approccio; per una nuova decisione copia `0000-template.md`.
 - `.claude/context/sicurezza.md`: requisiti di sicurezza del progetto (vedi `standard/sicurezza.md`).
 - `.claude/context/legale.md`: obblighi legali e privacy del progetto (vedi `standard/legale.md`).
+- `.claude/context/rilascio.md`: come si rilascia e come si torna indietro (vedi
+  `standard/rilascio.md`).
 - `.claude/plans/`: piani di lavoro in corso.
 - `.claude/rules/` (fuori da `standard/`): regole specifiche di questo progetto.
 - `.claude/rules/standard/`: questo standard, uguale in tutti i progetti. Non modificarlo

@@ -9,7 +9,7 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
 
 ## Priorità alta
 
-- [x] **1. Aspetti legali e privacy** (claude-structure fatto il 2026-12-18; manca la presentazione)
+- [x] **1. Aspetti legali e privacy** (fatto il 2026-12-18: claude-structure e presentazione)
   - **Manca:** nessuna fase chiede quali obblighi ha il progetto: GDPR (informativa,
     consenso ai cookie non tecnici, registro dei trattamenti, contratti con i fornitori che
     trattano dati), licenze delle librerie usate, accessibilità obbligatoria per alcuni
@@ -49,16 +49,44 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
       `/verifica-sicurezza`, albero dei file, nota sulla rimozione della vecchia skill.
     - [x] Prova con `init` e `sync` (anche su un progetto con la vecchia skill) e test della
       skill su un progetto di prova.
-    - [ ] Dopo, a parte: presentazione "Il ciclo di un progetto" (riquadro nell'Idea,
-      controllo nel Deploy).
+    - [x] Presentazione "Il ciclo di un progetto": riga "Legale e privacy" in ogni fase,
+      questionario degli obblighi nell'Idea (`#idea-obblighi`), approfondimento `#legale`
+      con la tabella per fase e i sette controlli prima di andare online.
 
-- [ ] **2. Piano B del deploy: tornare indietro (rollback)**
+- [ ] **2. Piano B del deploy: tornare indietro (rollback)** (claude-structure fatto il 2026-12-18; manca la presentazione)
   - **Manca:** cosa fare se la nuova versione va male: come tornare alla precedente, backup
     dei dati subito prima del deploy, modifiche al database compatibili all'indietro.
   - **Dove:** template (`context/` o `CLAUDE.md`: comandi di rollback), standard (regola:
     ogni modifica al database dice se è reversibile), presentazione (approfondimento Deploy).
   - **Come:** sezione "Rilascio e rollback" con i comandi del progetto; nei piani che
     toccano il database, una voce "reversibile? sì/no e come".
+  - **Piano deciso (2026-12-18):**
+    - Decisioni: **file di progetto** `context/rilascio.md`; **regola separata**
+      `standard/rilascio.md`; **terza procedura** in `/verifica-staging`.
+    - [x] `template/.claude/context/rilascio.md` (progetto): "si applica: sì/no" con motivo
+      (una libreria senza deploy può non averlo); ambienti (nomi e indirizzi, mai
+      credenziali), chi fa il deploy e chi decide il rollback; passi del rilascio; **backup
+      prima del deploy** (cosa, comando, dove finisce, come si prova che si ripristina);
+      **come si torna indietro** per il codice e per i dati, con il tempo massimo
+      accettabile; segnali che fanno scattare il rollback; data dell'ultima prova del
+      rollback in staging; "Storico delle modifiche".
+    - [x] `template/.claude/rules/standard/rilascio.md`: leggere `rilascio.md` prima di
+      toccare database, migrazioni, formati dei dati salvati e configurazione del deploy;
+      ogni modifica ai dati salvati dice **reversibile? sì/no e come**; preferire modifiche
+      compatibili all'indietro (prima si aggiunge, si toglie in un rilascio successivo);
+      una modifica non reversibile richiede il sì dell'utente e un backup nel piano;
+      sezione **Rilascio** nei piani, riga **Rilascio** nelle modifiche senza piano, voce
+      **Rilascio** nelle decisioni; Claude non esegue deploy, rollback o ripristini senza
+      una richiesta esplicita dell'utente.
+    - [x] Skill: `verifica-staging/rilascio.md` (piano compilato, backup e rollback con i
+      comandi, migrazioni reversibili o motivate, piani non reversibili con backup, prova
+      del rollback in staging come domanda); `SKILL.md` con la terza parte nel rapporto e
+      nei conteggi dell'esito.
+    - [x] `decisions/0000-template.md`: voce Rilascio. `workflow.md`: riga per
+      `context/rilascio.md`. Script: controllare che i file nuovi siano gestiti.
+    - [x] README: sezione "Rilascio e rollback", albero dei file.
+    - [x] Prova con `init` e `sync` e test della skill su un progetto di prova.
+    - [ ] Presentazione "Il ciclo di un progetto": approfondimento Deploy con il piano B.
 
 - [ ] **3. Misurare se il progetto ha funzionato**
   - **Manca:** il criterio di successo fissato nell'Idea non viene mai misurato; il

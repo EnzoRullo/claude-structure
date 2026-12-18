@@ -1,27 +1,28 @@
 ---
 # claude-structure:standard | gestito da claude-structure, non modificarlo: si aggiorna con "claude-structure sync"
 name: verifica-staging
-description: Controllo unico prima di un deploy in staging. Verifica i requisiti di sicurezza (.claude/context/sicurezza.md) e gli obblighi legali e privacy (.claude/context/legale.md) portando una prova per ciascuno, aggiunge i controlli universali (segreti, dipendenze, licenze, dati personali, tracciamento) e scrive un solo rapporto con un esito unico. Usala prima di ogni deploy in staging o quando l'utente chiede di verificare sicurezza, privacy o licenze del progetto.
+description: Controllo unico prima di un deploy in staging. Verifica i requisiti di sicurezza (.claude/context/sicurezza.md), gli obblighi legali e privacy (.claude/context/legale.md) e il piano di rilascio e rollback (.claude/context/rilascio.md) portando una prova per ciascuno, aggiunge i controlli universali (segreti, dipendenze, licenze, dati personali, tracciamento, modifiche ai dati reversibili) e scrive un solo rapporto con un esito unico. Usala prima di ogni deploy in staging o quando l'utente chiede di verificare sicurezza, privacy, licenze, backup o rollback del progetto.
 ---
 
 # Verifica prima dello staging
 
 Il tuo compito è **controllare, non correggere**: non modificare il codice, non fare commit
-né deploy. Scrivi solo il rapporto e, se serve, queste sezioni dei due file di contesto:
-"Rischi segnalati da valutare" in `sicurezza.md`; "Obblighi segnalati da valutare" e
-"Da verificare con un esperto" in `legale.md`.
+né deploy, backup o ripristini. Scrivi solo il rapporto e, se serve, queste sezioni dei
+file di contesto: "Rischi segnalati da valutare" in `sicurezza.md`; "Obblighi segnalati da
+valutare" e "Da verificare con un esperto" in `legale.md`. `rilascio.md` non si modifica.
 
-Le verifiche sono due, ognuna con la sua procedura in un file accanto a questo:
+Le verifiche sono tre, ognuna con la sua procedura in un file accanto a questo:
 - **Sicurezza**: `.claude/skills/verifica-staging/sicurezza.md`;
-- **Legale e privacy**: `.claude/skills/verifica-staging/legale.md`.
+- **Legale e privacy**: `.claude/skills/verifica-staging/legale.md`;
+- **Rilascio e rollback**: `.claude/skills/verifica-staging/rilascio.md`.
 
-## 1. Esegui le due procedure
-Leggile ed eseguile entrambe, nell'ordine. Valgono queste regole comuni:
+## 1. Esegui le tre procedure
+Leggile ed eseguile tutte, nell'ordine. Valgono queste regole comuni:
 - **Esiti**: **✓** verificato (con la prova), **✗** non rispettato (dove e perché),
   **?** da verificare (cosa manca per deciderlo). Un controllo che non si può eseguire
   (es. manca lo strumento) è un **?**, non un ✗. Le voci non applicabili o i semplici
   suggerimenti si segnano **—** e non entrano nei conteggi.
-- **Domande all'utente**: raccogli quelle di entrambe le procedure e falle **tutte insieme,
+- **Domande all'utente**: raccogli quelle di tutte le procedure e falle **tutte insieme,
   una volta sola**, alla fine dei controlli. Se l'utente non può rispondere, le voci restano **?**.
 - **Valori riservati**: segreti e dati personali non devono comparire né nel rapporto né nelle
   risposte, e le ricerche devono mostrare solo file e numero di riga (vedi le procedure).
@@ -35,13 +36,16 @@ File `.claude/plans/verifica-staging-AAAA-MM-GG.md` (data locale di oggi). Se es
 non sovrascriverlo: aggiungi `-2`, `-3`, ... (es. `verifica-staging-2026-12-18-2.md`). Contenuto:
 1. **Esito** in una riga: *pronto per lo staging*, *pronto con riserve* (ci sono **?**) oppure
    *non pronto* (ci sono **✗**). I conteggi comprendono tutto, indicati per parte, es.
-   "non pronto: 5 ✗ (sicurezza: 2 requisiti, 2 controlli; legale: 1 obbligo), 3 ?".
+   "non pronto: 6 ✗ (sicurezza: 2 requisiti, 2 controlli; legale: 1 obbligo; rilascio:
+   1 modifica ai dati), 3 ?"
+   (una parte senza ✗ non compare tra parentesi).
    Si contano solo ✗ e **?** (non le voci —); un ambito legale senza risposta conta come un **?**;
 2. **Sicurezza**: le voci elencate in fondo alla procedura di sicurezza;
 3. **Legale e privacy**: le voci elencate in fondo alla procedura legale, con la nota
    "Verifica della presenza delle misure, non consulenza legale";
-4. **Domande aperte** (di entrambe le parti, se non hanno avuto risposta);
-5. **Promemoria per dopo la messa online**: requisiti e obblighi con Quando = `dopo`.
+4. **Rilascio e rollback**: le voci elencate in fondo alla procedura di rilascio;
+5. **Domande aperte** (di tutte le parti, se non hanno avuto risposta);
+6. **Promemoria per dopo la messa online**: requisiti e obblighi con Quando = `dopo`.
 
-Infine riassumi all'utente in poche righe: esito, **✗** da correggere, domande aperte e
-obblighi che attendono un esperto. Non fare commit.
+Infine riassumi all'utente in poche righe: esito, **✗** da correggere, domande aperte,
+obblighi che attendono un esperto e se il rollback è stato provato. Non fare commit.

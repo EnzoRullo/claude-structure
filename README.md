@@ -19,6 +19,7 @@ Con un solo comando ogni progetto riceve:
 6. [Standard e progetto: due tipi di file](#6-standard-e-progetto-due-tipi-di-file)
    - [Sicurezza: requisiti e verifica](#sicurezza-requisiti-e-verifica)
    - [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica)
+   - [Rilascio e rollback: il piano B del deploy](#rilascio-e-rollback-il-piano-b-del-deploy)
    - [Prima dello staging: /verifica-staging](#prima-dello-staging-verifica-staging)
 7. [Aggiornare lo standard](#7-aggiornare-lo-standard)
 8. [Riferimento comandi](#8-riferimento-comandi)
@@ -114,6 +115,8 @@ bash install.sh   # macOS / Linux
      (vedi [Sicurezza: requisiti e verifica](#sicurezza-requisiti-e-verifica));
    - `.claude/context/legale.md`: gli ambiti legali e gli obblighi decisi in fase di progettazione
      (vedi [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica));
+   - `.claude/context/rilascio.md`: come si rilascia e come si torna alla versione precedente,
+     prima del primo deploy in staging (vedi [Rilascio e rollback](#rilascio-e-rollback-il-piano-b-del-deploy));
    - `.claude/rules/code-style.md`: convenzioni di questo progetto.
 4. **Non modificare** `.claude/rules/standard/`: è il tuo standard personale, gestito dallo
    strumento (vedi [capitolo 6](#6-standard-e-progetto-due-tipi-di-file)).
@@ -148,6 +151,10 @@ che la sostituisce. `context/legale.md` non arriva con `sync` (è un file del pr
 `claude-structure init`, che aggiunge solo i file mancanti. Nel tuo `context/sicurezza.md` il
 rimando a `/verifica-sicurezza` può essere corretto a mano.
 
+**File del progetto aggiunti dopo.** `sync` aggiorna solo lo standard: i file del progetto
+nuovi, come `context/legale.md` e `context/rilascio.md`, si aggiungono con
+`claude-structure init`, che crea solo quelli mancanti e non tocca gli altri.
+
 ---
 
 ## 5. La struttura creata
@@ -165,6 +172,7 @@ progetto/
     │       ├── git.md            #     OBBLIGATORIA: Claude non fa commit né push
     │       ├── legale.md         #     obblighi legali e privacy nei piani + principi universali
     │       ├── models.md         #     quale modello usare per quale lavoro
+    │       ├── rilascio.md       #     modifiche ai dati reversibili, deploy e rollback all'utente
     │       ├── sicurezza.md      #     requisiti di sicurezza nei piani + principi universali
     │       └── workflow.md       #     come lavorare, dove stanno le informazioni
     ├── context/                  # Documentazione per Claude (letta quando serve)
@@ -172,6 +180,7 @@ progetto/
     │   ├── architecture.md       #   componenti e flussi
     │   ├── sicurezza.md          #   requisiti di sicurezza del progetto (dalla progettazione)
     │   ├── legale.md             #   ambiti e obblighi legali e privacy (dalla progettazione)
+    │   ├── rilascio.md           #   rilascio, backup e rollback (piano B del deploy)
     │   └── decisions/            #   decisioni architetturali (ADR), una per file
     │       └── 0000-template.md
     ├── plans/                    # Piani di lavoro e note tra una sessione e l'altra
@@ -180,7 +189,8 @@ progetto/
     │   └── verifica-staging/     #   STANDARD: skill /verifica-staging (gestita da claude-structure)
     │       ├── SKILL.md          #     coordina i controlli e scrive un solo rapporto
     │       ├── sicurezza.md      #     procedura di verifica della sicurezza
-    │       └── legale.md         #     procedura di verifica legale e privacy
+    │       ├── legale.md         #     procedura di verifica legale e privacy
+    │       └── rilascio.md       #     procedura di verifica di rilascio e rollback
     └── agents/                   # Subagenti: un file .md per agente
         └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
             └── explore.md        #     subagente Explore su Haiku: ricerche economiche
@@ -307,14 +317,32 @@ non la dà mai per fatta finché nel file non è annotato chi l'ha verificata e 
 Poi è come per la sicurezza: Claude collega gli obblighi ai piani e `/verifica-staging` li
 controlla. Le domande per il consulente stanno in "Da verificare con un esperto".
 
+### Rilascio e rollback: il piano B del deploy
+
+Ogni rilascio deve poter tornare indietro. Il progetto scrive **come si rilascia e come si
+torna alla versione precedente**; lo standard fa in modo che le modifiche non lo rendano
+impossibile, e `/verifica-staging` controlla che il piano ci sia e sia stato provato.
+
+| Dove | Tipo | Cosa fa |
+|---|---|---|
+| `.claude/context/rilascio.md` | progetto | **Si applica?** (sì, oppure no con il motivo: es. una libreria senza deploy). Ambienti (nomi e indirizzi, mai credenziali), chi fa il deploy e chi decide il rollback, passi del rilascio, **backup prima del deploy** e prova di ripristino, **come si torna indietro** per codice e dati con il tempo massimo, segnali che fanno scattare il rollback, ultima prova del rollback in staging, storico |
+| `.claude/rules/standard/rilascio.md` | standard | Ogni modifica ai dati salvati dice **reversibile? sì/no e come**; si preferiscono modifiche compatibili all'indietro (prima si aggiunge, si toglie in un rilascio successivo); una modifica non reversibile vuole il tuo sì e un backup nel piano. Sezione **Rilascio** in piani e decisioni, riga **Rilascio** nelle modifiche senza piano. Claude non esegue deploy, rollback, ripristini o migrazioni negli ambienti senza una tua richiesta esplicita |
+| `/verifica-staging` | standard | Prima dello staging controlla anche il piano di rilascio, le modifiche ai dati dall'ultima verifica (reversibili o dichiarate) e chiede quando sono stati provati il ripristino del backup e il rollback |
+
+**Come si usa:** prima del primo deploy in staging compila `.claude/context/rilascio.md` e
+prova il rollback in staging, annotando data ed esito. Durante lo sviluppo i piani che
+toccano dati salvati dicono se le modifiche sono reversibili. Quando cambiano ambienti o
+passi, aggiorna il file e riprova il rollback.
+
 ### Prima dello staging: /verifica-staging
 
-Un solo comando, in Claude Code, prima di ogni deploy in staging. Esegue due procedure, che
-stanno accanto alla skill (`sicurezza.md` e `legale.md`), e scrive **un solo rapporto**:
+Un solo comando, in Claude Code, prima di ogni deploy in staging. Esegue tre procedure, che
+stanno accanto alla skill (`sicurezza.md`, `legale.md` e `rilascio.md`), e scrive **un solo
+rapporto**:
 `.claude/plans/verifica-staging-AAAA-MM-GG.md`. Un secondo rapporto nello stesso giorno non
 sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
 
-- **Controlla e non corregge nulla.** Scrive solo il rapporto e le segnalazioni in "Rischi
+- **Controlla e non corregge nulla.** Non esegue deploy, backup né ripristini. Scrive solo il rapporto e le segnalazioni in "Rischi
   segnalati da valutare" (`sicurezza.md`), "Obblighi segnalati da valutare" e "Da verificare
   con un esperto" (`legale.md`): per ogni obbligo `esperto` non ancora verificato aggiunge lì
   la domanda per il consulente.
@@ -328,12 +356,12 @@ sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
 - **Documenti raggiungibili.** Un documento richiesto (es. informativa privacy) è ✓ solo se
   esiste **e** il prodotto ci porta davvero; se il link c'è ma non si capisce cosa lo serve, **?**.
 - **Un esito unico che conta tutto.** *Pronto*, *pronto con riserve* (ci sono **?**) o *non
-  pronto* (ci sono **✗**), con i conteggi per parte: es. "non pronto: 5 ✗ (sicurezza:
-  2 requisiti, 2 controlli; legale: 1 obbligo), 3 ?". Un controllo che non si può eseguire
+  pronto* (ci sono **✗**), con i conteggi per parte: es. "non pronto: 6 ✗ (sicurezza:
+  2 requisiti, 2 controlli; legale: 1 obbligo; rilascio: 1 modifica ai dati), 3 ?". Un controllo che non si può eseguire
   vale **?**, non ✗; un ambito legale senza risposta vale **?**; le voci non applicabili (—)
   non si contano.
 - **Domande tutte insieme.** Quello che non si vede dal codice (accessi allo staging,
-  contratti con i fornitori, ...) viene chiesto una volta sola, alla fine dei controlli.
+  contratti con i fornitori, prove di ripristino e di rollback, ...) viene chiesto una volta sola, alla fine dei controlli.
 - **Non installa strumenti** (controllo delle dipendenze o delle licenze) senza il tuo sì:
   se mancano, lo scrive nel rapporto.
 - **Requisiti e obblighi `dopo`** riguardano la vita dopo la messa online: il rapporto li
@@ -473,7 +501,7 @@ I comandi sono uguali su tutti i sistemi.
 | `claude-structure update` | Scarica da GitHub l'ultima versione dello strumento e del template |
 | `claude-structure help` | Mostra l'aiuto |
 | `/conflitti-standard` | **In Claude Code**, non nel terminale: mostra i conflitti tra regole del progetto e standard e ti fa decidere come gestirli |
-| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`) e gli obblighi legali (`.claude/context/legale.md`) e scrive un rapporto |
+| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`) e il piano di rilascio e rollback (`.claude/context/rilascio.md`) e scrive un rapporto |
 
 | Opzione | Vale per | Significato |
 |---|---|---|
