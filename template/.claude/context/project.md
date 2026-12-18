@@ -4,6 +4,7 @@
 - **Scopo:** TODO (una o due frasi: cosa fa e per chi)
 - **Stack:** TODO (linguaggio, framework, database, ...)
 - **Stato:** TODO (prototipo / in sviluppo / in produzione)
+- **Successo:** criteri e bilanci in `.claude/context/risultati.md`
 
 ## Struttura del codice
 - `TODO/` — TODO

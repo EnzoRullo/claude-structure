@@ -45,7 +45,9 @@ non sovrascriverlo: aggiungi `-2`, `-3`, ... (es. `verifica-staging-2026-12-18-2
    "Verifica della presenza delle misure, non consulenza legale";
 4. **Rilascio e rollback**: le voci elencate in fondo alla procedura di rilascio;
 5. **Domande aperte** (di tutte le parti, se non hanno avuto risposta);
-6. **Promemoria per dopo la messa online**: requisiti e obblighi con Quando = `dopo`.
+6. **Promemoria per dopo la messa online**: requisiti e obblighi con Quando = `dopo`, e i
+   criteri di successo di `.claude/context/risultati.md` con la loro scadenza, da misurare
+   con `/bilancio` (se il file manca o ha solo `TODO`, scrivilo: non è un **?**).
 
 Infine riassumi all'utente in poche righe: esito, **✗** da correggere, domande aperte,
 obblighi che attendono un esperto e se il rollback è stato provato. Non fare commit.

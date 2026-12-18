@@ -91,7 +91,7 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
       e l'esercizio `#deploy-dati` sulle modifiche ai dati che si possono annullare, con la
       regola dei tre rilasci; tre voci nuove nel glossario.
 
-- [ ] **3. Misurare se il progetto ha funzionato**
+- [x] **3. Misurare se il progetto ha funzionato** (fatto il 2026-12-18: claude-structure e presentazione)
   - **Manca:** il criterio di successo fissato nell'Idea non viene mai misurato; il
     monitoraggio guarda solo velocità ed errori. Manca il ritorno all'Idea con dati e
     parere degli utenti.
@@ -99,6 +99,37 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
     presentazione (fase Monitoraggio o nuova fase "Misurare e imparare").
   - **Come:** registrare criterio e strumento di misura; a ogni rilascio importante, una
     nota su cosa è cambiato nei numeri e cosa si decide dopo.
+  - **Piano deciso (2026-12-18):**
+    - Decisioni: **file di progetto** `context/risultati.md`; **regola standard + skill
+      `/bilancio`**; nella presentazione, **approfondimento Monitoraggio** (le fasi restano 7).
+    - [x] `template/.claude/context/risultati.md` (progetto): **criteri di successo** R1, R2…
+      dall'Idea (risultato misurabile, soglia, scadenza, come si misura: strumento o fonte,
+      chi lo legge); punto di partenza (il numero prima del lancio, se c'è); **parere degli
+      utenti** (come si raccoglie); **registro dei bilanci** (data, rilascio, numeri contro
+      le soglie, cosa dicono gli utenti, decisione: continuare, correggere, fermarsi);
+      "Storico delle modifiche" dei criteri.
+    - [x] `template/.claude/context/project.md`: una riga che rimanda a `risultati.md`
+      (il file è caricato sempre: niente dettagli lì).
+    - [x] `template/.claude/rules/standard/risultati.md`: i criteri non li decide Claude;
+      se mancano o sono vaghi lo dice una volta; un piano che cambia una funzione legata a un
+      criterio dice quale (sezione **Risultati** solo quando serve, per non appesantire);
+      uno strumento di misura nuovo passa dalle regole di privacy (tracciamento e consenso,
+      `standard/legale.md`); dopo un rilascio importante o alla scadenza di un criterio
+      propone `/bilancio`; mai numeri inventati o stimati presentati come misurati.
+    - [x] Skill `template/.claude/skills/bilancio/SKILL.md` (standard): legge criteri e
+      ultimo bilancio, chiede all'utente i numeri e il parere degli utenti (non li inventa;
+      legge solo esportazioni aggregate che l'utente indica, mai dati personali), confronta
+      con le soglie, scrive la voce nel registro e propone la decisione; le correzioni
+      diventano proposte di piano o voci per l'Idea, decide l'utente. Non fa commit.
+    - [x] Script: `skills/bilancio` in `$standardDirs` e `STANDARD_DIRS`. `workflow.md`: riga
+      per `context/risultati.md`. `/verifica-staging`: nel promemoria per dopo la messa
+      online, i criteri con la loro scadenza (nessun controllo nuovo: si misura dopo).
+    - [x] README: sezione "Misurare i risultati", albero dei file, comando `/bilancio`.
+    - [x] Prova con `init` e `sync` e test della skill su un progetto di prova.
+    - [x] Presentazione "Il ciclo di un progetto": approfondimento Monitoraggio (funziona
+      ≠ serve, i numeri contro i criteri dell'Idea, il parere degli utenti, la decisione che
+      riporta all'Idea): `#monitoraggio` e il calcolatore `#monitoraggio-bilancio`; due voci
+      nuove nel glossario.
 
 ## Priorità media
 

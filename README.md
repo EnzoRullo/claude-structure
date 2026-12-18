@@ -20,6 +20,7 @@ Con un solo comando ogni progetto riceve:
    - [Sicurezza: requisiti e verifica](#sicurezza-requisiti-e-verifica)
    - [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica)
    - [Rilascio e rollback: il piano B del deploy](#rilascio-e-rollback-il-piano-b-del-deploy)
+   - [Misurare i risultati: /bilancio](#misurare-i-risultati-bilancio)
    - [Prima dello staging: /verifica-staging](#prima-dello-staging-verifica-staging)
 7. [Aggiornare lo standard](#7-aggiornare-lo-standard)
 8. [Riferimento comandi](#8-riferimento-comandi)
@@ -117,6 +118,8 @@ bash install.sh   # macOS / Linux
      (vedi [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica));
    - `.claude/context/rilascio.md`: come si rilascia e come si torna alla versione precedente,
      prima del primo deploy in staging (vedi [Rilascio e rollback](#rilascio-e-rollback-il-piano-b-del-deploy));
+   - `.claude/context/risultati.md`: i criteri di successo decisi nell'Idea (vedi
+     [Misurare i risultati](#misurare-i-risultati-bilancio));
    - `.claude/rules/code-style.md`: convenzioni di questo progetto.
 4. **Non modificare** `.claude/rules/standard/`: è il tuo standard personale, gestito dallo
    strumento (vedi [capitolo 6](#6-standard-e-progetto-due-tipi-di-file)).
@@ -152,8 +155,10 @@ che la sostituisce. `context/legale.md` non arriva con `sync` (è un file del pr
 rimando a `/verifica-sicurezza` può essere corretto a mano.
 
 **File del progetto aggiunti dopo.** `sync` aggiorna solo lo standard: i file del progetto
-nuovi, come `context/legale.md` e `context/rilascio.md`, si aggiungono con
-`claude-structure init`, che crea solo quelli mancanti e non tocca gli altri.
+nuovi, come `context/legale.md`, `context/rilascio.md` e `context/risultati.md`, si
+aggiungono con `claude-structure init`, che crea solo quelli mancanti e non tocca gli altri.
+Le righe nuove dei file del progetto che hai già (es. il rimando a `risultati.md` in
+`context/project.md`) non arrivano: aggiungile a mano se ti servono.
 
 ---
 
@@ -173,6 +178,7 @@ progetto/
     │       ├── legale.md         #     obblighi legali e privacy nei piani + principi universali
     │       ├── models.md         #     quale modello usare per quale lavoro
     │       ├── rilascio.md       #     modifiche ai dati reversibili, deploy e rollback all'utente
+    │       ├── risultati.md      #     criteri di successo nei piani, quando proporre /bilancio
     │       ├── sicurezza.md      #     requisiti di sicurezza nei piani + principi universali
     │       └── workflow.md       #     come lavorare, dove stanno le informazioni
     ├── context/                  # Documentazione per Claude (letta quando serve)
@@ -181,10 +187,12 @@ progetto/
     │   ├── sicurezza.md          #   requisiti di sicurezza del progetto (dalla progettazione)
     │   ├── legale.md             #   ambiti e obblighi legali e privacy (dalla progettazione)
     │   ├── rilascio.md           #   rilascio, backup e rollback (piano B del deploy)
+    │   ├── risultati.md          #   criteri di successo e registro dei bilanci
     │   └── decisions/            #   decisioni architetturali (ADR), una per file
     │       └── 0000-template.md
     ├── plans/                    # Piani di lavoro e note tra una sessione e l'altra
     ├── skills/                   # Skill del progetto: una cartella per skill con SKILL.md
+    │   ├── bilancio/             #   STANDARD: skill /bilancio (gestita da claude-structure)
     │   ├── conflitti-standard/   #   STANDARD: skill /conflitti-standard (gestita da claude-structure)
     │   └── verifica-staging/     #   STANDARD: skill /verifica-staging (gestita da claude-structure)
     │       ├── SKILL.md          #     coordina i controlli e scrive un solo rapporto
@@ -235,7 +243,7 @@ Le regole che dicono a Claude quando usare cosa sono in `.claude/rules/standard/
 
 | | Standard | Progetto |
 |---|---|---|
-| Dove | `.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`, `.claude/skills/verifica-staging/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
+| Dove | `.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`, `.claude/skills/verifica-staging/`, `.claude/skills/bilancio/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
 | Contenuto | il tuo modo di lavorare, uguale in tutti i progetti | informazioni e regole del singolo progetto |
 | Chi lo modifica | solo il template su GitHub | tu, nel progetto |
 | `init` | creato e **sempre riallineato** al template | creato solo se manca |
@@ -334,6 +342,27 @@ prova il rollback in staging, annotando data ed esito. Durante lo sviluppo i pia
 toccano dati salvati dicono se le modifiche sono reversibili. Quando cambiano ambienti o
 passi, aggiorna il file e riprova il rollback.
 
+### Misurare i risultati: /bilancio
+
+Il monitoraggio dice se il prodotto **funziona**; il bilancio dice se **serve**. I criteri di
+successo si fissano nell'Idea (es. "10 ordini online nel primo mese"): claude-structure li
+riceve, li tiene presenti nei piani e, dopo i rilasci importanti, aiuta a confrontarli con
+i numeri veri e con il parere degli utenti.
+
+| Dove | Tipo | Cosa fa |
+|---|---|---|
+| `.claude/context/risultati.md` | progetto | **Criteri** R1, R2…: risultato misurabile, soglia e scadenza, valore di partenza, come si misura, chi legge il numero. Come si raccoglie il **parere degli utenti**. **Registro dei bilanci**: per ognuno numeri contro soglie, cosa dicono gli utenti, cosa abbiamo imparato, decisione. Più lo storico dei criteri |
+| `.claude/rules/standard/risultati.md` | standard | Sezione **Risultati** nei piani che toccano ciò che un criterio misura; uno strumento di misura nuovo passa dalle regole di privacy; misure senza dati dei singoli quando possibile; **mai numeri inventati**; quando proporre `/bilancio` |
+| `/bilancio` | standard | Legge criteri e ultimo bilancio, ti chiede i numeri (con fonte e periodo) e il parere degli utenti, dà a ogni criterio un esito (raggiunto, in linea, sotto, scaduto, non misurato), propone una decisione e scrive la voce nel registro con **la tua** decisione |
+
+**Come si usa:** all'avvio del progetto riporta i criteri dell'Idea in
+`.claude/context/risultati.md`. Dopo ogni rilascio importante in produzione, lasciato il
+tempo di avere dei numeri, esegui `/bilancio`. La skill non inventa numeri: quelli che non
+hai restano "non misurato". Legge un file di numeri solo se contiene totali, mai dati di
+singole persone. Le correzioni che propone diventano piani o modifiche ai criteri solo con
+il tuo sì. Anche `/verifica-staging` ricorda, tra le cose da fare dopo la messa online, i
+criteri con la loro scadenza.
+
 ### Prima dello staging: /verifica-staging
 
 Un solo comando, in Claude Code, prima di ogni deploy in staging. Esegue tre procedure, che
@@ -420,6 +449,7 @@ template/.claude/rules/standard/                 ← regole
 template/.claude/agents/standard/                ← subagenti
 template/.claude/skills/conflitti-standard/      ← skill per gestire i conflitti
 template/.claude/skills/verifica-staging/        ← skill di verifica prima dello staging
+template/.claude/skills/bilancio/                ← skill del bilancio dei risultati
 ```
 
 Ogni **nuovo** file dello standard deve contenere il marcatore `claude-structure:standard`:
@@ -502,6 +532,7 @@ I comandi sono uguali su tutti i sistemi.
 | `claude-structure help` | Mostra l'aiuto |
 | `/conflitti-standard` | **In Claude Code**, non nel terminale: mostra i conflitti tra regole del progetto e standard e ti fa decidere come gestirli |
 | `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`) e il piano di rilascio e rollback (`.claude/context/rilascio.md`) e scrive un rapporto |
+| `/bilancio` | **In Claude Code**, dopo un rilascio importante o alla scadenza di un criterio: confronta i numeri misurati con i criteri di successo (`.claude/context/risultati.md`), scrive la voce nel registro e propone cosa decidere |
 
 | Opzione | Vale per | Significato |
 |---|---|---|
