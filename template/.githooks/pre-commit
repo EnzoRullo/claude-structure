@@ -1,0 +1,68 @@
+#!/bin/sh
+# Controlli automatici prima di ogni commit (creato da claude-structure; file del progetto: compilalo).
+#
+# Git lo esegue prima di registrare ogni commit, anche quelli fatti da VS Code o da altri
+# programmi, su Windows (Git Bash), Mac e Linux. Se un controllo fallisce il commit non viene
+# registrato: le modifiche restano dove sono, correggi e riprova.
+#
+# Attivazione, una volta per ogni copia del progetto (la lancia l'utente):
+#   git config core.hooksPath .githooks
+# Per provarlo senza fare commit:
+#   sh .githooks/pre-commit
+#
+# Nota: controlla i file come sono nella cartella, comprese le modifiche non ancora
+# aggiunte al commit.
+
+# ---- Da compilare -------------------------------------------------------------------
+# Un controllo per riga:  esegui "Nome" "comando"
+# Usa gli stessi comandi di CLAUDE.md ("Eseguire i test", "Lint / format") e tienili allineati.
+# Esempi:  esegui "Test" "npm test"     esegui "Lint" "npx eslint ."     esegui "Test" "pytest -q"
+controlli() {
+  esegui "Test" "TODO"
+  esegui "Lint" "TODO"
+}
+# -------------------------------------------------------------------------------------
+
+falliti=0
+da_compilare=0
+
+esegui() {
+  nome="$1"
+  comando="$2"
+  if [ "$comando" = "TODO" ] || [ -z "$comando" ]; then
+    echo "[--] $nome: comando non ancora compilato in .githooks/pre-commit (controllo saltato)"
+    da_compilare=$((da_compilare + 1))
+    return 0
+  fi
+  programma="${comando%% *}"
+  if ! command -v "$programma" >/dev/null 2>&1; then
+    echo "[XX] $nome: programma \"$programma\" non trovato."
+    echo "     Se l'hai installato da poco, riavvia l'editor (es. VS Code) o il terminale e riprova."
+    falliti=$((falliti + 1))
+    return 0
+  fi
+  echo "[..] $nome: $comando"
+  if sh -c "$comando"; then
+    echo "[OK] $nome"
+  else
+    echo "[XX] $nome: fallito (vedi i messaggi sopra)"
+    falliti=$((falliti + 1))
+  fi
+}
+
+# Parte sempre dalla cartella principale del progetto
+radice="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$radice"
+
+echo "Controlli automatici prima del commit"
+controlli
+
+if [ "$falliti" -gt 0 ]; then
+  echo ""
+  echo "Commit bloccato: $falliti controllo/i non superato/i. Correggi e riprova."
+  echo "Chiedi a Claude di aiutarti a leggere l'errore, oppure esegui /revisione."
+  exit 1
+fi
+if [ "$da_compilare" -gt 0 ]; then
+  echo "Attenzione: $da_compilare controllo/i ancora da compilare in .githooks/pre-commit. Commit consentito."
+fi
+exit 0

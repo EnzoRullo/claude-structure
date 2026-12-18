@@ -5,11 +5,14 @@
 ## Codice
 - Prima di modificare codice, leggi i file coinvolti e segui lo stile esistente.
 - Dopo ogni modifica significativa esegui i test.
+- Prima del commit: controlli automatici e `/revisione` (vedi `standard/revisione.md`).
 - Commenti: spiegano il *perché*, non il *cosa*.
 - Non leggere né committare file con segreti (`.env`, credenziali, chiavi).
 
 ## Dove stanno le informazioni
 - `CLAUDE.md`: comandi e note di questo progetto.
+- `.githooks/pre-commit`: controlli automatici (test, lint) eseguiti da git prima di ogni
+  commit, con gli stessi comandi di `CLAUDE.md`.
 - `.claude/context/project.md`: cos'è il progetto, stack, glossario.
 - `.claude/context/architecture.md`: componenti e flussi. Leggilo prima di modifiche strutturali.
 - `.claude/context/decisions/`: decisioni già prese (ADR). Consultale prima di proporre

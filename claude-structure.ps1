@@ -12,7 +12,7 @@
   Opzione per init e sync:  -Path C:\percorso\progetto
 
   Due tipi di file:
-    - standard (cartelle standard\ e skill conflitti-standard, verifica-staging e bilancio): uguali in tutti
+    - standard (cartelle standard\ e skill conflitti-standard, verifica-staging, bilancio e revisione): uguali in tutti
       i progetti, gestiti dallo strumento e sempre sovrascritti da init e sync.
       Non modificarli nel progetto.
     - progetto (tutto il resto): creati una volta sola, poi sono tuoi.
@@ -30,7 +30,7 @@ $ErrorActionPreference = 'Stop'
 $templateDir = (Resolve-Path (Join-Path $PSScriptRoot 'template')).Path
 
 # Cartelle dello standard personale, gestite dallo strumento
-$standardDirs = @('.claude\rules\standard', '.claude\agents\standard', '.claude\skills\conflitti-standard', '.claude\skills\verifica-staging', '.claude\skills\bilancio',
+$standardDirs = @('.claude\rules\standard', '.claude\agents\standard', '.claude\skills\conflitti-standard', '.claude\skills\verifica-staging', '.claude\skills\bilancio', '.claude\skills\revisione',
     # Ex cartelle dello standard: restano qui perché sync tolga i loro file dai progetti
     '.claude\skills\verifica-sicurezza')
 # Impostazioni dello standard da avere in settings.json (segnalate se mancano)
@@ -42,6 +42,10 @@ $standardMarker = 'claude-structure:standard'
 $gitignoreLines = @(
     '.claude/settings.local.json',
     'CLAUDE.local.md'
+)
+# Righe aggiunte al .gitattributes del progetto: lo script dei controlli deve avere fine riga LF
+$gitattributesLines = @(
+    '.githooks/* text eol=lf'
 )
 
 function Get-TemplateFiles {
@@ -247,6 +251,19 @@ function Invoke-Init {
         Write-Host "  + .gitignore ($($missing -join ', '))" -ForegroundColor Green
     }
 
+    # .gitattributes: aggiunge solo le righe mancanti
+    $ga = Join-Path $target '.gitattributes'
+    $existing = @()
+    if (Test-Path $ga) { $existing = Get-Content $ga }
+    $missing = $gitattributesLines | Where-Object { $existing -notcontains $_ }
+    if ($missing) {
+        $block = @('', '# claude-structure: script dei controlli automatici') + $missing
+        if (-not (Test-Path $ga)) { $block = $block[1..($block.Count - 1)] }
+        $text = ($block -join "`n") + "`n"
+        [IO.File]::AppendAllText($ga, $text, (New-Object Text.UTF8Encoding $false))
+        Write-Host "  + .gitattributes ($($missing -join ', '))" -ForegroundColor Green
+    }
+
     $conflicts = Find-Conflicts $target
 
     Write-Host ""
@@ -254,6 +271,23 @@ function Invoke-Init {
     # In un progetto nuovo non ci sono regole del progetto da confrontare
     Show-ConflictHint $conflicts (($standardChanged -gt 0) -and ($skipped -gt 0))
     if ($created -gt 0) { Write-Host "Prossimo passo: compila i TODO in CLAUDE.md e .claude\context\project.md" }
+    Show-HooksHint $target
+}
+
+# Ricorda come attivare lo script dei controlli automatici (non cambia la configurazione di git)
+function Show-HooksHint([string]$target) {
+    if (-not (Test-Path (Join-Path $target '.githooks\pre-commit'))) { return }
+    if (-not (Test-Path (Join-Path $target '.git'))) {
+        Write-Host "Controlli automatici prima del commit: dopo 'git init', attivali con  git config core.hooksPath .githooks" -ForegroundColor DarkGray
+        return
+    }
+    $current = $null
+    try { $current = (& git -C $target config --get core.hooksPath) 2>$null } catch { }
+    # git config --get esce con 1 se la chiave manca: non deve diventare il codice d'uscita del comando
+    $global:LASTEXITCODE = 0
+    if ($current -ne '.githooks') {
+        Write-Host "Controlli automatici prima del commit: compila i comandi in .githooks\pre-commit e attivali (una volta) con  git config core.hooksPath .githooks" -ForegroundColor Magenta
+    }
 }
 
 function Invoke-Sync {

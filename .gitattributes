@@ -6,3 +6,5 @@
 bin/claude-structure text eol=lf
 *.md  text eol=lf
 *.json text eol=lf
+# Script dei controlli del template (eseguiti da sh, anche su Windows)
+template/.githooks/* text eol=lf

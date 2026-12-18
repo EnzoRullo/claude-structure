@@ -133,7 +133,7 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
 
 ## Priorità media
 
-- [ ] **4. Revisione del codice e controlli automatici**
+- [x] **4. Revisione del codice e controlli automatici** (fatto il 2026-12-18: claude-structure e presentazione)
   - **Manca:** un secondo controllo prima che una modifica venga accettata, e test eseguiti
     in automatico a ogni modifica (senza dipendere da GitHub).
   - **Dove:** standard (skill di revisione generale prima del commit, accanto a
@@ -141,6 +141,39 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
   - **Come:** skill `/revisione` che controlla le modifiche non committate (test, stile,
     regole del progetto, requisiti toccati) e scrive un breve esito; Claude continua a non
     fare commit.
+  - **Piano deciso (2026-12-18):**
+    - [x] **Controlli automatici** (template, progetto): `.githooks/pre-commit`, uno script sh
+      con l'elenco dei comandi di test e lint da compilare. Gira prima di ogni commit, anche
+      quelli dell'utente, su Windows (Git Bash), Mac e Linux. Se i comandi sono ancora TODO
+      avvisa e lascia passare. Si attiva una volta con `git config core.hooksPath .githooks`:
+      lo lancia l'utente, `init` glielo ricorda.
+    - [x] Scripts: `init` crea `.githooks/pre-commit` se manca (`sync` no), e sulle macchine
+      Mac e Linux lo rende eseguibile. `init` aggiunge anche `.githooks/* text eol=lf` al
+      `.gitattributes` del progetto (con fine riga Windows lo script non parte). Nel README il comando per segnare il file come
+      eseguibile in git (`git update-index --chmod=+x`), da lanciare una volta dall'utente.
+    - [x] **Agente revisore** (standard): `agents/standard/revisore.md`. Parte senza la
+      conversazione, legge solo il diff e i file di contesto, non modifica niente. Guarda
+      correttezza, test delle parti nuove, stile (`code-style.md`), regole del progetto e
+      dello standard, segreti nel diff, requisiti toccati (sicurezza, legale, rilascio,
+      operativo: li segnala e rimanda a `/verifica-staging`, non li rifà).
+    - [x] **Skill `/revisione`** (standard): legge le modifiche non committate (anche i file
+      nuovi), esegue i controlli dell'hook, passa il diff all'agente revisore, scrive un
+      breve esito in chat (✓ / ✗ / ? per voce, problemi con file e riga). Non corregge da
+      sola: chiede all'utente se correggere. Segnala se l'hook non è attivo.
+    - [x] **Regola** (standard): `rules/standard/revisione.md`. A fine lavoro, prima del
+      messaggio di commit, Claude propone `/revisione` e dice se le modifiche sono state
+      riviste. I comandi dell'hook restano allineati a quelli di `CLAUDE.md` (si aggiornano
+      nella stessa modifica). Claude non disattiva l'hook, non cambia `core.hooksPath`, non
+      usa `--no-verify`.
+    - [x] Aggiornare `workflow.md`, `STANDARD_DIRS`/`$standardDirs` (skill `revisione`),
+      README (sezione, albero, comandi).
+    - [x] Test: `init`/`sync` con i due script; hook su Windows che blocca un test fallito e
+      lascia passare quelli riusciti; `/revisione` provata da un tester Sonnet su un progetto
+      di prova con errori seminati.
+    - [x] **Presentazione:** approfondimento "Revisione e controlli" nella fase Sviluppo,
+      con una piccola prova interattiva; voci nel glossario. Fatto: nuova vista `#sviluppo`
+      con "Revisione e controlli" ed esercizio "Chi se ne accorge?" (controlli automatici,
+      revisore o nessuno dei due); glossario: Revisione del codice, Controlli automatici, Lint.
 
 - [ ] **5. Test con persone vere e accessibilità**
   - **Manca:** la fase Test verifica il funzionamento tecnico, non se le persone riescono a

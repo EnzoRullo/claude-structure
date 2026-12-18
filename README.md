@@ -22,6 +22,7 @@ Con un solo comando ogni progetto riceve:
    - [Rilascio e rollback: il piano B del deploy](#rilascio-e-rollback-il-piano-b-del-deploy)
    - [Misurare i risultati: /bilancio](#misurare-i-risultati-bilancio)
    - [Documento operativo: chi arriva dopo](#documento-operativo-chi-arriva-dopo)
+   - [Revisione e controlli automatici: /revisione](#revisione-e-controlli-automatici-revisione)
    - [Prima dello staging: /verifica-staging](#prima-dello-staging-verifica-staging)
 7. [Aggiornare lo standard](#7-aggiornare-lo-standard)
 8. [Riferimento comandi](#8-riferimento-comandi)
@@ -124,12 +125,21 @@ bash install.sh   # macOS / Linux
    - `.claude/context/operativo.md`: installazione, variabili d'ambiente, servizi e costi,
      contatti e fine vita, prima del primo deploy in staging (vedi
      [Documento operativo](#documento-operativo-chi-arriva-dopo));
-   - `.claude/rules/code-style.md`: convenzioni di questo progetto.
+   - `.claude/rules/code-style.md`: convenzioni di questo progetto;
+   - `.githooks/pre-commit`: i comandi di test e lint da eseguire prima di ogni commit, gli
+     stessi di `CLAUDE.md` (vedi [Revisione e controlli automatici](#revisione-e-controlli-automatici-revisione)).
 4. **Non modificare** `.claude/rules/standard/`: è il tuo standard personale, gestito dallo
    strumento (vedi [capitolo 6](#6-standard-e-progetto-due-tipi-di-file)).
-5. Fai commit della struttura nel repository del progetto:
+5. Attiva i controlli automatici, una volta per ogni copia del progetto (dopo `git init`,
+   se il repository non c'è ancora):
    ```bash
-   git add CLAUDE.md .claude .gitignore
+   git config core.hooksPath .githooks
+   ```
+6. Fai commit della struttura nel repository del progetto. La riga `update-index` segna lo
+   script come eseguibile anche per chi clona il progetto su macOS o Linux:
+   ```bash
+   git add CLAUDE.md .claude .githooks .gitignore .gitattributes
+   git update-index --chmod=+x .githooks/pre-commit
    git commit -m "chore: aggiunge struttura claude-structure"
    ```
 
@@ -146,7 +156,7 @@ claude-structure
 - i file del progetto che esistono già (`CLAUDE.md`, `settings.json`, ...) **non vengono toccati**:
   vengono creati solo quelli mancanti;
 - lo standard (`.claude/rules/standard/`) viene creato o riallineato;
-- nel `.gitignore` vengono aggiunte solo le righe mancanti.
+- nel `.gitignore` e nel `.gitattributes` vengono aggiunte solo le righe mancanti.
 
 **Progetti creati con la versione precedente** (con la regola in `.claude/rules/git.md`):
 eseguire `claude-structure sync` crea `standard/` e segnala il vecchio file `git.md`,
@@ -160,7 +170,7 @@ rimando a `/verifica-sicurezza` può essere corretto a mano.
 
 **File del progetto aggiunti dopo.** `sync` aggiorna solo lo standard: i file del progetto
 nuovi, come `context/legale.md`, `context/rilascio.md`, `context/risultati.md` e
-`context/operativo.md`, si
+`context/operativo.md` e lo script dei controlli `.githooks/pre-commit`, si
 aggiungono con `claude-structure init`, che crea solo quelli mancanti e non tocca gli altri.
 Le righe nuove dei file del progetto che hai già (es. il rimando a `risultati.md` in
 `context/project.md`) non arrivano: aggiungile a mano se ti servono.
@@ -173,6 +183,9 @@ Le righe nuove dei file del progetto che hai già (es. il rimando a `risultati.m
 progetto/
 ├── CLAUDE.md                     # Informazioni del progetto: Claude lo carica a ogni sessione
 ├── .gitignore                    # + .claude/settings.local.json, CLAUDE.local.md
+├── .gitattributes                # + .githooks/* con fine riga LF
+├── .githooks/
+│   └── pre-commit                # Controlli automatici (test, lint) prima di ogni commit (tuo)
 └── .claude/
     ├── settings.json             # Modelli (Sonnet + advisor Opus) e permessi (blocca git commit/push, .env e chiavi)
     ├── rules/                    # Regole sempre attive: un .md per tema
@@ -183,6 +196,7 @@ progetto/
     │       ├── legale.md         #     obblighi legali e privacy nei piani + principi universali
     │       ├── models.md         #     quale modello usare per quale lavoro
     │       ├── operativo.md      #     documento operativo aggiornato con il codice, fine vita all'utente
+    │       ├── revisione.md      #     /revisione prima del commit, script dei controlli allineato
     │       ├── rilascio.md       #     modifiche ai dati reversibili, deploy e rollback all'utente
     │       ├── risultati.md      #     criteri di successo nei piani, quando proporre /bilancio
     │       ├── sicurezza.md      #     requisiti di sicurezza nei piani + principi universali
@@ -201,6 +215,7 @@ progetto/
     ├── skills/                   # Skill del progetto: una cartella per skill con SKILL.md
     │   ├── bilancio/             #   STANDARD: skill /bilancio (gestita da claude-structure)
     │   ├── conflitti-standard/   #   STANDARD: skill /conflitti-standard (gestita da claude-structure)
+    │   ├── revisione/            #   STANDARD: skill /revisione (gestita da claude-structure)
     │   └── verifica-staging/     #   STANDARD: skill /verifica-staging (gestita da claude-structure)
     │       ├── SKILL.md          #     coordina i controlli e scrive un solo rapporto
     │       ├── sicurezza.md      #     procedura di verifica della sicurezza
@@ -209,7 +224,8 @@ progetto/
     │       └── operativo.md      #     procedura di verifica del documento operativo
     └── agents/                   # Subagenti: un file .md per agente
         └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
-            └── explore.md        #     subagente Explore su Haiku: ricerche economiche
+            ├── explore.md        #     subagente Explore su Haiku: ricerche economiche
+            └── revisore.md       #     subagente revisore su Sonnet: secondo controllo prima del commit
 ```
 
 | Cartella / file | Chi lo legge | Quando |
@@ -220,6 +236,7 @@ progetto/
 | `.claude/context/*`, `plans/` | Claude | Quando serve, come indicato nello standard |
 | `.claude/settings.json` | Claude Code | Impostazioni e permessi del progetto |
 | `.claude/skills/`, `agents/**` (compreso `standard/`) | Claude Code | Skill e subagenti richiamabili |
+| `.githooks/pre-commit` | git | Prima di ogni commit, se attivato con `core.hooksPath` |
 
 Regola pratica: ciò che viene caricato sempre (`CLAUDE.md`, `rules/`) va tenuto **breve**;
 i dettagli vanno in `context/`, che Claude apre solo quando servono.
@@ -233,6 +250,7 @@ Ogni progetto è configurato per spendere i token del modello costoso solo dove 
 | Lavoro normale (scrivere e modificare codice) | **Sonnet** | `"model": "sonnet"` in `.claude/settings.json` |
 | Ragionamenti difficili (architettura, bug complessi, decisioni) | **Opus** come advisor | `"advisorModel": "opus"` in `.claude/settings.json` |
 | Ricerche e letture nel codice | **Haiku** | subagente `.claude/agents/standard/explore.md` |
+| Revisione prima del commit | **Sonnet** | subagente `.claude/agents/standard/revisore.md` |
 | Pianificazione di lavori grossi (facoltativo) | Opus pianifica, Sonnet esegue | `/model opusplan` |
 
 Le regole che dicono a Claude quando usare cosa sono in `.claude/rules/standard/models.md`.
@@ -251,7 +269,7 @@ Le regole che dicono a Claude quando usare cosa sono in `.claude/rules/standard/
 
 | | Standard | Progetto |
 |---|---|---|
-| Dove | `.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`, `.claude/skills/verifica-staging/`, `.claude/skills/bilancio/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
+| Dove | `.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`, `.claude/skills/verifica-staging/`, `.claude/skills/bilancio/`, `.claude/skills/revisione/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
 | Contenuto | il tuo modo di lavorare, uguale in tutti i progetti | informazioni e regole del singolo progetto |
 | Chi lo modifica | solo il template su GitHub | tu, nel progetto |
 | `init` | creato e **sempre riallineato** al template | creato solo se manca |
@@ -388,6 +406,38 @@ almeno installazione, configurazione, servizi e contatti. Il fine vita si decide
 lancio, quando è chiaro cosa il sistema conserva. Poi Claude tiene allineate installazione,
 variabili e servizi; contatti e responsabili li aggiorni tu, o Claude quando glieli
 comunichi.
+
+### Revisione e controlli automatici: /revisione
+
+Chi scrive una modifica non è la persona giusta per giudicarla da solo. Prima del commit le
+modifiche passano da due controlli, senza dipendere da GitHub o da altri servizi.
+
+| Dove | Tipo | Cosa fa |
+|---|---|---|
+| `.githooks/pre-commit` | progetto | Script che git esegue **prima di ogni commit**, anche da VS Code o da altri programmi, su Windows (Git Bash), macOS e Linux. Contiene i comandi di test e lint, gli stessi di `CLAUDE.md`. Se un controllo fallisce, il commit non viene registrato e le modifiche restano dove sono. Finché i comandi sono `TODO` avvisa e lascia passare |
+| `.claude/agents/standard/revisore.md` | standard | Subagente su Sonnet che rilegge le modifiche **senza conoscere la conversazione** in cui sono nate. Guarda correttezza, test delle parti nuove, stile, regole, segreti nel diff e requisiti toccati (sicurezza, legale, rilascio, operativo). Non modifica nulla |
+| `.claude/skills/revisione/` | standard | `/revisione`: esegue lo script dei controlli, passa le modifiche al revisore e scrive in chat un esito breve per voce (✓ / ✗ / ?), con file e riga dei problemi. Non corregge da sola: chiede prima |
+| `.claude/rules/standard/revisione.md` | standard | Claude propone `/revisione` prima del messaggio di commit e scrive se le modifiche sono state riviste; tiene i comandi dello script allineati a `CLAUDE.md`; non toglie mai un controllo per far passare un commit e non usa né propone `--no-verify` |
+
+**Come si usa:**
+1. Compila i comandi in `.githooks/pre-commit`, una riga per controllo, per esempio
+   `esegui "Test" "npm test"`. Per provarlo senza fare commit: `sh .githooks/pre-commit`.
+2. Attivalo una volta per ogni copia del progetto: `git config core.hooksPath .githooks`.
+   `init` te lo ricorda finché non lo fai.
+3. Per chi clona il progetto su macOS o Linux, lo script deve essere segnato come eseguibile
+   nel repository: `git update-index --chmod=+x .githooks/pre-commit`, una volta, prima del
+   commit che lo aggiunge.
+4. A fine lavoro, in Claude Code: `/revisione`. L'esito è *pronta per il commit*, *da
+   chiarire* (ci sono **?**) o *da correggere* (ci sono **✗**).
+
+- Lo script controlla i file come sono nella cartella, comprese le modifiche non ancora
+  aggiunte al commit.
+- È un promemoria, non un blocco assoluto: chi fa il commit può saltarlo (`--no-verify`, o
+  l'opzione di VS Code `git.allowNoVerifyCommit`, spenta di default). Un blocco che non si
+  può saltare richiede un server (es. GitHub Actions).
+- `/revisione` non è `/verifica-staging`: rivede **una modifica** prima del commit; se tocca
+  sicurezza, legale, rilascio od operativo lo segnala e rimanda alla verifica completa prima
+  dello staging.
 
 ### Prima dello staging: /verifica-staging
 
@@ -562,6 +612,7 @@ I comandi sono uguali su tutti i sistemi.
 | `claude-structure help` | Mostra l'aiuto |
 | `/conflitti-standard` | **In Claude Code**, non nel terminale: mostra i conflitti tra regole del progetto e standard e ti fa decidere come gestirli |
 | `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`), il piano di rilascio e rollback (`.claude/context/rilascio.md`) e il documento operativo (`.claude/context/operativo.md`) e scrive un rapporto |
+| `/revisione` | **In Claude Code**, a fine lavoro prima del commit: esegue i controlli automatici (`.githooks/pre-commit`), fa rileggere le modifiche al subagente revisore e scrive un esito breve in chat |
 | `/bilancio` | **In Claude Code**, dopo un rilascio importante o alla scadenza di un criterio: confronta i numeri misurati con i criteri di successo (`.claude/context/risultati.md`), scrive la voce nel registro e propone cosa decidere |
 
 | Opzione | Vale per | Significato |
@@ -616,6 +667,24 @@ modificala nel template e segui il [capitolo 7](#7-aggiornare-lo-standard).
 | `In .claude/settings.json mancano questi divieti dello standard` | Aggiungi le voci elencate in `permissions.deny` di `settings.json` |
 | `In .claude/settings.json mancano queste impostazioni dello standard` | Aggiungi le righe elencate (es. `"model": "sonnet"`) al primo livello di `settings.json` |
 
+**Il commit viene bloccato dai controlli automatici**
+È lo script `.githooks/pre-commit`: le righe `[XX]` dicono quale controllo è fallito. In VS
+Code il messaggio completo si vede con **Mostra output comandi** ("Show Command Output").
+Correggi e riprova, oppure chiedi a Claude di leggere l'errore o esegui `/revisione`.
+- *programma "…" non trovato*: se l'hai installato da poco, riavvia VS Code o il terminale,
+  che non vedono ancora il PATH aggiornato.
+- *`[--]` … non ancora compilato*: il controllo è saltato; compila il comando nello script.
+
+**I controlli automatici non partono**
+- Lo script non è attivo: `git config --get core.hooksPath` deve rispondere `.githooks`.
+  Se non risponde, esegui `git config core.hooksPath .githooks`.
+- macOS/Linux, avviso *hook … was ignored because it's not set as executable*:
+  `chmod +x .githooks/pre-commit` e, perché valga per tutti,
+  `git update-index --chmod=+x .githooks/pre-commit` seguito da un commit.
+- Errori strani come `$'\r': command not found`: lo script ha fine riga Windows (CRLF).
+  `init` aggiunge al `.gitattributes` la riga `.githooks/* text eol=lf`; se il file era già
+  stato scaricato con CRLF, salvalo con fine riga LF.
+
 **`sync` dice "non c'è la struttura Claude"**
 La cartella non ha ancora `.claude/`: esegui prima `claude-structure init`.
 
@@ -647,7 +716,7 @@ I file già creati nei progetti restano: sono normali file del progetto.
 | `install.sh` | macOS / Linux | Installer |
 | `bin/claude-structure` | macOS / Linux | Il comando (bash) |
 | `template/` | tutti | La struttura copiata nei progetti (unica per tutti i sistemi) |
-| `.gitattributes` | — | Fine riga corretti: CRLF per gli script Windows, LF per quelli bash |
+| `.gitattributes` | — | Fine riga corretti: CRLF per gli script Windows, LF per quelli bash e per `template/.githooks/` |
 | `TODO.md` | — | Cose da aggiungere al ciclo di un progetto, in ordine di priorità (non viene copiato nei progetti) |
 
 ### Configurazione del repository
@@ -663,7 +732,8 @@ Il repository deve essere **pubblico**, perché il download avviene senza autent
 - `install.ps1` deve restare **solo ASCII e senza BOM**: con `irm | iex` un BOM iniziale
   produce un errore. `claude-structure.ps1` invece ha bisogno del BOM, perché contiene
   lettere accentate e Windows PowerShell 5.1 lo leggerebbe male.
-- Gli script bash devono avere fine riga LF (garantito da `.gitattributes`).
+- Gli script bash devono avere fine riga LF (garantito da `.gitattributes`), compreso
+  `template/.githooks/pre-commit`, che git esegue con `sh` anche su Windows.
 - Le cartelle dello standard sono elencate a mano in **due** punti: `$standardDirs` in
   `claude-structure.ps1` e `STANDARD_DIRS` in `bin/claude-structure`. Una nuova skill o una
   nuova cartella dello standard va aggiunta in entrambi, oltre che nel capitolo 6.

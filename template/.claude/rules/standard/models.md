@@ -5,7 +5,9 @@
 Il progetto è configurato così (`.claude/settings.json`):
 - **modello principale: Sonnet**, per il lavoro normale (scrivere e modificare codice);
 - **advisor: Opus**, da consultare per i ragionamenti difficili;
-- **subagente `Explore`: Haiku**, per le ricerche nel codice.
+- **subagente `Explore`: Haiku**, per le ricerche nel codice;
+- **subagente `revisore`: Sonnet**, per la revisione prima del commit (vedi
+  `standard/revisione.md`).
 
 ## Regole
 - **Ricerche ed esplorazione → subagente `Explore` (Haiku).** Trovare file, capire dove si trova
