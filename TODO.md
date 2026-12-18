@@ -53,7 +53,7 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
       questionario degli obblighi nell'Idea (`#idea-obblighi`), approfondimento `#legale`
       con la tabella per fase e i sette controlli prima di andare online.
 
-- [ ] **2. Piano B del deploy: tornare indietro (rollback)** (claude-structure fatto il 2026-12-18; manca la presentazione)
+- [x] **2. Piano B del deploy: tornare indietro (rollback)** (fatto il 2026-12-18: claude-structure e presentazione)
   - **Manca:** cosa fare se la nuova versione va male: come tornare alla precedente, backup
     dei dati subito prima del deploy, modifiche al database compatibili all'indietro.
   - **Dove:** template (`context/` o `CLAUDE.md`: comandi di rollback), standard (regola:
@@ -86,7 +86,10 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
       `context/rilascio.md`. Script: controllare che i file nuovi siano gestiti.
     - [x] README: sezione "Rilascio e rollback", albero dei file.
     - [x] Prova con `init` e `sync` e test della skill su un progetto di prova.
-    - [ ] Presentazione "Il ciclo di un progetto": approfondimento Deploy con il piano B.
+    - [x] Presentazione "Il ciclo di un progetto": approfondimento `#deploy` con il piano B
+      (backup, versione precedente pronta, chi decide, prova in staging, il giorno del rilascio)
+      e l'esercizio `#deploy-dati` sulle modifiche ai dati che si possono annullare, con la
+      regola dei tre rilasci; tre voci nuove nel glossario.
 
 - [ ] **3. Misurare se il progetto ha funzionato**
   - **Manca:** il criterio di successo fissato nell'Idea non viene mai misurato; il
