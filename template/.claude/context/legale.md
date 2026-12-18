@@ -26,7 +26,7 @@ persone, solo dati di sensori"). Un ambito con "sì" ha almeno un obbligo nella 
 | Cookie e tracciamento | Ci sono statistiche, pubblicità, pixel o script di terzi che seguono gli utenti? | TODO | TODO |
 | Fornitori che trattano dati | Hosting, posta, analisi, AI o altri servizi ricevono dati degli utenti? Fuori dall'UE? | TODO | TODO |
 | Licenze | Librerie, font, immagini o codice di terzi; e la licenza del progetto stesso? | TODO | TODO |
-| Accessibilità | È un servizio soggetto all'European Accessibility Act, o della pubblica amministrazione? | TODO | TODO |
+| Accessibilità | È un servizio soggetto all'European Accessibility Act, o della pubblica amministrazione? Il livello scelto va in `utenti.md`. | TODO | TODO |
 | Commercio online | Si vendono prodotti o servizi, o si incassano pagamenti? | TODO | TODO |
 | Intelligenza artificiale | Il prodotto usa modelli di AI con gli utenti o per decisioni che li riguardano? | TODO | TODO |
 | Norme di settore | Sanità, finanza, infrastrutture, minori, prodotti software venduti (NIS2, Cyber Resilience Act...)? | TODO | TODO |

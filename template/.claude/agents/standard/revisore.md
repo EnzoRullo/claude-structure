@@ -29,8 +29,8 @@ Giudica solo quello che trovi nel diff e nei file del progetto, non le intenzion
    capirle (es. i test, `.gitignore`).
 3. `.claude/rules/code-style.md`, le regole del progetto in `.claude/rules/` (fuori da
    `standard/`) e quelle di `.claude/rules/standard/` che riguardano le modifiche.
-4. `.claude/context/sicurezza.md`, `legale.md`, `rilascio.md`, `operativo.md`: solo per
-   capire se le modifiche toccano i loro argomenti.
+4. `.claude/context/sicurezza.md`, `legale.md`, `rilascio.md`, `operativo.md`, `utenti.md`:
+   solo per capire se le modifiche toccano i loro argomenti.
 
 ## Le voci
 Per ogni voce un esito: **✓** a posto, **✗** problema certo, **?** dubbio da chiarire con
@@ -61,9 +61,10 @@ già contati la skill: se ne trovi la causa nel codice, scrivila nella voce gius
    file di segreti tra le modifiche, anche se non ancora aggiunti al commit (rischiano di
    finirci). Ognuno è **✗**.
 6. **Requisiti toccati**: se le modifiche toccano gli argomenti di sicurezza, legale e
-   privacy, rilascio (dati salvati, deploy) o operativo (installazione, variabili
-   d'ambiente, servizi esterni), elenca quali e se il piano o la risposta li ha gestiti (es.
-   la variabile nuova è in `operativo.md`?). Non rifare le verifiche di `/verifica-staging`:
+   privacy, rilascio (dati salvati, deploy), operativo (installazione, variabili
+   d'ambiente, servizi esterni) o persone e accessibilità (interfaccia, percorsi chiave),
+   elenca quali e se il piano o la risposta li ha gestiti (es. la variabile nuova è in
+   `operativo.md`?). Non rifare le verifiche di `/verifica-staging`:
    una cosa toccata e non gestita è **?**, una contraddizione evidente con un requisito è **✗**.
    Se il file di contesto di un argomento toccato è ancora `TODO`, è un **?** per quel file
    (uno solo, non uno per ogni cosa toccata).

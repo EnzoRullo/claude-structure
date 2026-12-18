@@ -175,7 +175,7 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
       con "Revisione e controlli" ed esercizio "Chi se ne accorge?" (controlli automatici,
       revisore o nessuno dei due); glossario: Revisione del codice, Controlli automatici, Lint.
 
-- [ ] **5. Test con persone vere e accessibilità**
+- [x] **5. Test con persone vere e accessibilità** (fatto il 2026-12-18: claude-structure e presentazione)
   - **Manca:** la fase Test verifica il funzionamento tecnico, non se le persone riescono a
     usare il prodotto né se è accessibile (lettori di schermo, sola tastiera).
   - **Dove:** template (elenco dei percorsi principali da provare con utenti), presentazione
@@ -183,6 +183,37 @@ gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un proget
   - **Come:** lista dei percorsi chiave in `context/`; prova con 5 utenti prima del lancio;
     controllo di accessibilità di base nella verifica prima dello staging, se c'è
     un'interfaccia.
+  - **Piano deciso (2026-12-18):**
+    - Decisioni: **un file di progetto** `context/utenti.md`; **regola separata**
+      `standard/utenti.md`; **quinta procedura** in `/verifica-staging`; nella presentazione,
+      **approfondimento nella fase Test**.
+    - [x] `template/.claude/context/utenti.md` (progetto): c'è un'interfaccia? (se no, "non
+      applicabile" e il resto si salta); a chi è rivolto (anche chi usa lettore di schermo,
+      sola tastiera, ingrandimento); **percorsi chiave** (tabella: percorso, passi, come si
+      capisce che è riuscito, ultima prova); **livello di accessibilità** scelto (es. WCAG 2.2
+      AA) e obblighi di legge con rimando a `legale.md`; **prove con persone** (registro:
+      data, percorso, quante persone, cosa è andato storto, cosa si è deciso, nessun dato
+      personale dei partecipanti); strumenti automatici disponibili; "Storico delle modifiche".
+    - [x] `template/.claude/context/project.md`: riga che rimanda a `utenti.md`.
+    - [x] `template/.claude/rules/standard/utenti.md`: quando una modifica tocca
+      l'interfaccia, controlli di base (tastiera, focus visibile, testi alternativi, etichette
+      dei campi, contrasto, messaggi d'errore comprensibili, niente informazione affidata
+      solo al colore); un percorso chiave nuovo o cambiato molto va nel file e si propone una
+      nuova prova con persone; riga **Persone e accessibilità** nei piani solo quando serve;
+      Claude non inventa risultati di prove e non contatta persone.
+    - [x] Skill: `verifica-staging/utenti.md` (ogni percorso chiave con una prova registrata
+      dopo l'ultima modifica importante, controllo di base sul codice dell'interfaccia,
+      strumenti automatici solo se già installati, livello scelto; tutto — senza
+      interfaccia); `SKILL.md` con la quinta parte nel rapporto e nei conteggi.
+    - [x] `workflow.md`, `revisore.md` (voce Requisiti) e `CLAUDE.md` se serve; script da
+      controllare (nessuna modifica attesa).
+    - [x] README: sezione "Persone e accessibilità", albero, cinque procedure.
+    - [x] Prova con `init` e `sync` e test della skill su un progetto di prova.
+    - [x] Presentazione: sotto-pagine nella fase Test (perché 5 persone, come si conduce una
+      prova, accessibilità in parole semplici, esercizio), nota nello Staging, glossario.
+      Fatto: `#test-persone`, `#test-accessibilita`, `#test-prova` (7 problemi da assegnare
+      a strumento automatico, prova a mano o persone), testi di Test e Staging, quattro
+      voci nel glossario.
 
 - [x] **6. Documentazione e passaggio di consegne** (fatto il 2026-12-18 con i punti 7 e 9: claude-structure e presentazione)
   - **Manca:** come installare, configurare, fare il deploy e ripristinare il sistema,

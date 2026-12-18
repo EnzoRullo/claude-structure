@@ -7,6 +7,8 @@
 - **Successo:** criteri e bilanci in `.claude/context/risultati.md`
 - **Operativo:** installazione, servizi, costi, contatti e fine vita in
   `.claude/context/operativo.md`
+- **Persone:** percorsi chiave, accessibilità e prove con utenti in
+  `.claude/context/utenti.md`
 
 ## Struttura del codice
 - `TODO/` — TODO

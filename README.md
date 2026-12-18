@@ -22,6 +22,7 @@ Con un solo comando ogni progetto riceve:
    - [Rilascio e rollback: il piano B del deploy](#rilascio-e-rollback-il-piano-b-del-deploy)
    - [Misurare i risultati: /bilancio](#misurare-i-risultati-bilancio)
    - [Documento operativo: chi arriva dopo](#documento-operativo-chi-arriva-dopo)
+   - [Persone e accessibilità: provare con chi lo userà](#persone-e-accessibilità-provare-con-chi-lo-userà)
    - [Revisione e controlli automatici: /revisione](#revisione-e-controlli-automatici-revisione)
    - [Prima dello staging: /verifica-staging](#prima-dello-staging-verifica-staging)
 7. [Aggiornare lo standard](#7-aggiornare-lo-standard)
@@ -125,6 +126,9 @@ bash install.sh   # macOS / Linux
    - `.claude/context/operativo.md`: installazione, variabili d'ambiente, servizi e costi,
      contatti e fine vita, prima del primo deploy in staging (vedi
      [Documento operativo](#documento-operativo-chi-arriva-dopo));
+   - `.claude/context/utenti.md`: se c'è un'interfaccia, i percorsi chiave, il livello di
+     accessibilità e le prove con persone (vedi
+     [Persone e accessibilità](#persone-e-accessibilità-provare-con-chi-lo-userà));
    - `.claude/rules/code-style.md`: convenzioni di questo progetto;
    - `.githooks/pre-commit`: i comandi di test e lint da eseguire prima di ogni commit, gli
      stessi di `CLAUDE.md` (vedi [Revisione e controlli automatici](#revisione-e-controlli-automatici-revisione)).
@@ -170,7 +174,7 @@ rimando a `/verifica-sicurezza` può essere corretto a mano.
 
 **File del progetto aggiunti dopo.** `sync` aggiorna solo lo standard: i file del progetto
 nuovi, come `context/legale.md`, `context/rilascio.md`, `context/risultati.md` e
-`context/operativo.md` e lo script dei controlli `.githooks/pre-commit`, si
+`context/operativo.md`, `context/utenti.md` e lo script dei controlli `.githooks/pre-commit`, si
 aggiungono con `claude-structure init`, che crea solo quelli mancanti e non tocca gli altri.
 Le righe nuove dei file del progetto che hai già (es. il rimando a `risultati.md` in
 `context/project.md`) non arrivano: aggiungile a mano se ti servono.
@@ -200,6 +204,7 @@ progetto/
     │       ├── rilascio.md       #     modifiche ai dati reversibili, deploy e rollback all'utente
     │       ├── risultati.md      #     criteri di successo nei piani, quando proporre /bilancio
     │       ├── sicurezza.md      #     requisiti di sicurezza nei piani + principi universali
+    │       ├── utenti.md         #     controlli di base di accessibilità, prove con persone proposte
     │       └── workflow.md       #     come lavorare, dove stanno le informazioni
     ├── context/                  # Documentazione per Claude (letta quando serve)
     │   ├── project.md            #   cos'è il progetto, stack, glossario (importato in CLAUDE.md)
@@ -209,6 +214,7 @@ progetto/
     │   ├── rilascio.md           #   rilascio, backup e rollback (piano B del deploy)
     │   ├── risultati.md          #   criteri di successo e registro dei bilanci
     │   ├── operativo.md          #   installazione, variabili, servizi e costi, contatti, fine vita
+    │   ├── utenti.md             #   percorsi chiave, accessibilità, registro delle prove con persone
     │   └── decisions/            #   decisioni architetturali (ADR), una per file
     │       └── 0000-template.md
     ├── plans/                    # Piani di lavoro e note tra una sessione e l'altra
@@ -221,7 +227,8 @@ progetto/
     │       ├── sicurezza.md      #     procedura di verifica della sicurezza
     │       ├── legale.md         #     procedura di verifica legale e privacy
     │       ├── rilascio.md       #     procedura di verifica di rilascio e rollback
-    │       └── operativo.md      #     procedura di verifica del documento operativo
+    │       ├── operativo.md      #     procedura di verifica del documento operativo
+    │       └── utenti.md         #     procedura di verifica di persone e accessibilità
     └── agents/                   # Subagenti: un file .md per agente
         └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
             ├── explore.md        #     subagente Explore su Haiku: ricerche economiche
@@ -407,6 +414,26 @@ lancio, quando è chiaro cosa il sistema conserva. Poi Claude tiene allineate in
 variabili e servizi; contatti e responsabili li aggiorni tu, o Claude quando glieli
 comunichi.
 
+### Persone e accessibilità: provare con chi lo userà
+
+I test dicono se il codice funziona, non se le persone riescono a usarlo. Se il progetto ha
+un'interfaccia, un file raccoglie i percorsi che le persone devono riuscire a completare, il
+livello di accessibilità scelto e le prove fatte con persone vere.
+
+| Dove | Tipo | Cosa fa |
+|---|---|---|
+| `.claude/context/utenti.md` | progetto | **C'è un'interfaccia?** (se no, il resto non si compila), **a chi è rivolto** (anche chi usa lettore di schermo, sola tastiera, testo ingrandito), **percorsi chiave** con passi, criterio di riuscita e data dell'ultima prova, **livello di accessibilità** (es. WCAG 2.2 AA) collegato all'ambito "Accessibilità" di `legale.md`, strumenti automatici, **registro delle prove con persone** senza dati personali dei partecipanti, storico |
+| `.claude/rules/standard/utenti.md` | standard | Quando Claude scrive o cambia l'interfaccia fa i controlli di base (tastiera e focus visibile, testi alternativi, etichette, contrasto, informazioni non affidate solo al colore, messaggi d'errore, struttura, ingrandimento); un percorso chiave nuovo o cambiato molto va nel file e Claude propone una nuova prova; sezione **Persone e accessibilità** nei piani solo quando serve. Claude non inventa risultati di prove e non contatta persone |
+| `/verifica-staging` | standard | Prima dello staging controlla anche i percorsi: provati con persone dopo l'ultima modifica importante, problemi trovati con una decisione; cerca nel codice i problemi evidenti di accessibilità ed esegue gli strumenti automatici già presenti |
+
+**Come si usa:** compila `.claude/context/utenti.md` all'inizio dello sviluppo (i percorsi
+vengono dal progetto). Prima del lancio fai provare ogni percorso chiave a **5 persone** del
+pubblico previsto, una alla volta, con un compito e senza aiutarle: annota cosa non è andato
+e cosa decidi. Se puoi, includi almeno una persona che usa un lettore di schermo o la sola
+tastiera. Claude può prepararti i compiti e la scheda per annotare, e registra i risultati
+che gli comunichi. Gli strumenti automatici (es. axe, pa11y) trovano solo una parte dei
+problemi: aiutano, ma non sostituiscono le prove.
+
 ### Revisione e controlli automatici: /revisione
 
 Chi scrive una modifica non è la persona giusta per giudicarla da solo. Prima del commit le
@@ -415,7 +442,7 @@ modifiche passano da due controlli, senza dipendere da GitHub o da altri servizi
 | Dove | Tipo | Cosa fa |
 |---|---|---|
 | `.githooks/pre-commit` | progetto | Script che git esegue **prima di ogni commit**, anche da VS Code o da altri programmi, su Windows (Git Bash), macOS e Linux. Contiene i comandi di test e lint, gli stessi di `CLAUDE.md`. Se un controllo fallisce, il commit non viene registrato e le modifiche restano dove sono. Finché i comandi sono `TODO` avvisa e lascia passare |
-| `.claude/agents/standard/revisore.md` | standard | Subagente su Sonnet che rilegge le modifiche **senza conoscere la conversazione** in cui sono nate. Guarda correttezza, test delle parti nuove, stile, regole, segreti nel diff e requisiti toccati (sicurezza, legale, rilascio, operativo). Non modifica nulla |
+| `.claude/agents/standard/revisore.md` | standard | Subagente su Sonnet che rilegge le modifiche **senza conoscere la conversazione** in cui sono nate. Guarda correttezza, test delle parti nuove, stile, regole, segreti nel diff e requisiti toccati (sicurezza, legale, rilascio, operativo, accessibilità). Non modifica nulla |
 | `.claude/skills/revisione/` | standard | `/revisione`: esegue lo script dei controlli, passa le modifiche al revisore e scrive in chat un esito breve per voce (✓ / ✗ / ?), con file e riga dei problemi. Non corregge da sola: chiede prima |
 | `.claude/rules/standard/revisione.md` | standard | Claude propone `/revisione` prima del messaggio di commit e scrive se le modifiche sono state riviste; tiene i comandi dello script allineati a `CLAUDE.md`; non toglie mai un controllo per far passare un commit e non usa né propone `--no-verify` |
 
@@ -436,13 +463,14 @@ modifiche passano da due controlli, senza dipendere da GitHub o da altri servizi
   l'opzione di VS Code `git.allowNoVerifyCommit`, spenta di default). Un blocco che non si
   può saltare richiede un server (es. GitHub Actions).
 - `/revisione` non è `/verifica-staging`: rivede **una modifica** prima del commit; se tocca
-  sicurezza, legale, rilascio od operativo lo segnala e rimanda alla verifica completa prima
+  sicurezza, legale, rilascio, operativo o accessibilità lo segnala e rimanda alla verifica completa prima
   dello staging.
 
 ### Prima dello staging: /verifica-staging
 
-Un solo comando, in Claude Code, prima di ogni deploy in staging. Esegue quattro procedure, che
-stanno accanto alla skill (`sicurezza.md`, `legale.md`, `rilascio.md` e `operativo.md`), e
+Un solo comando, in Claude Code, prima di ogni deploy in staging. Esegue cinque procedure, che
+stanno accanto alla skill (`sicurezza.md`, `legale.md`, `rilascio.md`, `operativo.md` e
+`utenti.md`), e
 scrive **un solo rapporto**:
 `.claude/plans/verifica-staging-AAAA-MM-GG.md`. Un secondo rapporto nello stesso giorno non
 sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
@@ -463,7 +491,7 @@ sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
 - **Un esito unico che conta tutto.** *Pronto*, *pronto con riserve* (ci sono **?**) o *non
   pronto* (ci sono **✗**), con i conteggi per parte: es. "non pronto: 7 ✗ (sicurezza:
   2 requisiti, 2 controlli; legale: 1 obbligo; rilascio: 1 modifica ai dati; operativo:
-  1 voce), 3 ?". Un controllo che non si può eseguire
+  1 voce; accessibilità: 1 voce), 3 ?". Un controllo che non si può eseguire
   vale **?**, non ✗; un ambito legale senza risposta vale **?**; le voci non applicabili (—)
   non si contano.
 - **Domande tutte insieme.** Quello che non si vede dal codice (accessi allo staging,
@@ -475,6 +503,11 @@ sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
   prossimi 60 giorni.
 - **Variabili d'ambiente solo per nome.** Le confronta con la tabella del documento
   operativo leggendo nel codice e nel file di esempio solo i nomi, mai `.env`.
+- **Persone e accessibilità solo se c'è un'interfaccia.** Ogni percorso chiave deve avere
+  una prova con persone registrata dopo l'ultima modifica importante; il codice
+  dell'interfaccia viene cercato per i problemi evidenti (immagini senza testo alternativo,
+  campi senza etichetta, focus nascosto, ...). Gli strumenti automatici si eseguono solo se
+  sono già nel progetto.
 
 ### Conflitti tra progetto e standard
 
@@ -611,7 +644,7 @@ I comandi sono uguali su tutti i sistemi.
 | `claude-structure update` | Scarica da GitHub l'ultima versione dello strumento e del template |
 | `claude-structure help` | Mostra l'aiuto |
 | `/conflitti-standard` | **In Claude Code**, non nel terminale: mostra i conflitti tra regole del progetto e standard e ti fa decidere come gestirli |
-| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`), il piano di rilascio e rollback (`.claude/context/rilascio.md`) e il documento operativo (`.claude/context/operativo.md`) e scrive un rapporto |
+| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`), gli obblighi legali (`.claude/context/legale.md`), il piano di rilascio e rollback (`.claude/context/rilascio.md`), il documento operativo (`.claude/context/operativo.md`) e persone e accessibilità (`.claude/context/utenti.md`) e scrive un rapporto |
 | `/revisione` | **In Claude Code**, a fine lavoro prima del commit: esegue i controlli automatici (`.githooks/pre-commit`), fa rileggere le modifiche al subagente revisore e scrive un esito breve in chat |
 | `/bilancio` | **In Claude Code**, dopo un rilascio importante o alla scadenza di un criterio: confronta i numeri misurati con i criteri di successo (`.claude/context/risultati.md`), scrive la voce nel registro e propone cosa decidere |
 
