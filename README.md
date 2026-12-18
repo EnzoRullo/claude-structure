@@ -18,6 +18,8 @@ Con un solo comando ogni progetto riceve:
 5. [La struttura creata](#5-la-struttura-creata)
 6. [Standard e progetto: due tipi di file](#6-standard-e-progetto-due-tipi-di-file)
    - [Sicurezza: requisiti e verifica](#sicurezza-requisiti-e-verifica)
+   - [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica)
+   - [Prima dello staging: /verifica-staging](#prima-dello-staging-verifica-staging)
 7. [Aggiornare lo standard](#7-aggiornare-lo-standard)
 8. [Riferimento comandi](#8-riferimento-comandi)
 9. [Risoluzione problemi](#9-risoluzione-problemi)
@@ -110,6 +112,8 @@ bash install.sh   # macOS / Linux
    - `.claude/context/architecture.md`: componenti e flussi (quando il progetto cresce);
    - `.claude/context/sicurezza.md`: i requisiti di sicurezza decisi in fase di progettazione
      (vedi [Sicurezza: requisiti e verifica](#sicurezza-requisiti-e-verifica));
+   - `.claude/context/legale.md`: gli ambiti legali e gli obblighi decisi in fase di progettazione
+     (vedi [Legale e privacy: obblighi e verifica](#legale-e-privacy-obblighi-e-verifica));
    - `.claude/rules/code-style.md`: convenzioni di questo progetto.
 4. **Non modificare** `.claude/rules/standard/`: è il tuo standard personale, gestito dallo
    strumento (vedi [capitolo 6](#6-standard-e-progetto-due-tipi-di-file)).
@@ -139,6 +143,11 @@ eseguire `claude-structure sync` crea `standard/` e segnala il vecchio file `git
 che puoi eliminare a mano. Se nel tuo `CLAUDE.md` c'è ancora il blocco sulla regola dei commit,
 puoi toglierlo: ora sta nello standard.
 
+**Progetti con la skill `/verifica-sicurezza`**: `sync` la rimuove e installa `/verifica-staging`,
+che la sostituisce. `context/legale.md` non arriva con `sync` (è un file del progetto): crealo con
+`claude-structure init`, che aggiunge solo i file mancanti. Nel tuo `context/sicurezza.md` il
+rimando a `/verifica-sicurezza` può essere corretto a mano.
+
 ---
 
 ## 5. La struttura creata
@@ -154,6 +163,7 @@ progetto/
     │   ├── eccezioni-standard.md #   eccezioni allo standard approvate per QUESTO progetto
     │   └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
     │       ├── git.md            #     OBBLIGATORIA: Claude non fa commit né push
+    │       ├── legale.md         #     obblighi legali e privacy nei piani + principi universali
     │       ├── models.md         #     quale modello usare per quale lavoro
     │       ├── sicurezza.md      #     requisiti di sicurezza nei piani + principi universali
     │       └── workflow.md       #     come lavorare, dove stanno le informazioni
@@ -161,12 +171,16 @@ progetto/
     │   ├── project.md            #   cos'è il progetto, stack, glossario (importato in CLAUDE.md)
     │   ├── architecture.md       #   componenti e flussi
     │   ├── sicurezza.md          #   requisiti di sicurezza del progetto (dalla progettazione)
+    │   ├── legale.md             #   ambiti e obblighi legali e privacy (dalla progettazione)
     │   └── decisions/            #   decisioni architetturali (ADR), una per file
     │       └── 0000-template.md
     ├── plans/                    # Piani di lavoro e note tra una sessione e l'altra
     ├── skills/                   # Skill del progetto: una cartella per skill con SKILL.md
     │   ├── conflitti-standard/   #   STANDARD: skill /conflitti-standard (gestita da claude-structure)
-    │   └── verifica-sicurezza/   #   STANDARD: skill /verifica-sicurezza (gestita da claude-structure)
+    │   └── verifica-staging/     #   STANDARD: skill /verifica-staging (gestita da claude-structure)
+    │       ├── SKILL.md          #     coordina i controlli e scrive un solo rapporto
+    │       ├── sicurezza.md      #     procedura di verifica della sicurezza
+    │       └── legale.md         #     procedura di verifica legale e privacy
     └── agents/                   # Subagenti: un file .md per agente
         └── standard/             #   STANDARD PERSONALE, gestito da claude-structure
             └── explore.md        #     subagente Explore su Haiku: ricerche economiche
@@ -211,7 +225,7 @@ Le regole che dicono a Claude quando usare cosa sono in `.claude/rules/standard/
 
 | | Standard | Progetto |
 |---|---|---|
-| Dove | `.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`, `.claude/skills/verifica-sicurezza/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
+| Dove | `.claude/rules/standard/`, `.claude/agents/standard/`, `.claude/skills/conflitti-standard/`, `.claude/skills/verifica-staging/` | tutto il resto (`CLAUDE.md`, `context/`, `rules/*.md`, `settings.json`, ...) |
 | Contenuto | il tuo modo di lavorare, uguale in tutti i progetti | informazioni e regole del singolo progetto |
 | Chi lo modifica | solo il template su GitHub | tu, nel progetto |
 | `init` | creato e **sempre riallineato** al template | creato solo se manca |
@@ -243,13 +257,13 @@ prima del deploy in staging. Vale per qualunque tipo di progetto, non solo per i
 |---|---|---|
 | `.claude/context/sicurezza.md` | progetto | Tabella dei requisiti: ID, rischio, misura decisa, quando si verifica (`sviluppo`, `staging`, `dopo`) e come (`test`, `codice`, `configurazione`, `domanda`). Più l'elenco dei rischi segnalati da valutare |
 | `.claude/rules/standard/sicurezza.md` | standard | Ogni piano in `.claude/plans/` indica quali requisiti tocca e li verifica prima di chiudersi. Claude segnala i rischi non previsti senza decidere da solo. Pochi principi validi ovunque (segreti, dati esterni, permessi minimi, dipendenze) |
-| `/verifica-sicurezza` | standard | Prima dello staging: controlla **tutti** i requisiti con una prova per ciascuno, cerca segreti nei file versionati, controlla le dipendenze e scrive un rapporto in `.claude/plans/` |
+| `/verifica-staging` | standard | Prima dello staging: controlla **tutti** i requisiti con una prova per ciascuno, cerca segreti nei file versionati, controlla le dipendenze (vedi [Prima dello staging](#prima-dello-staging-verifica-staging)) |
 
 **Come si usa:**
 1. All'avvio del progetto riporta i requisiti in `.claude/context/sicurezza.md`. Se hai già un
    documento di progetto, indicalo a Claude: ricava la tabella e te la fa confermare.
 2. Durante lo sviluppo non serve fare niente: i piani di lavoro collegano da soli attività e requisiti.
-3. Prima di ogni deploy in staging, in Claude Code esegui `/verifica-sicurezza` e correggi
+3. Prima di ogni deploy in staging, in Claude Code esegui `/verifica-staging` e correggi
    le voci segnate **✗**.
 4. Quando Claude segnala un rischio nuovo, decidi tu se diventa un requisito.
 
@@ -257,7 +271,7 @@ prima del deploy in staging. Vale per qualunque tipo di progetto, non solo per i
 `.claude/context/sicurezza.md`: il documento di progetto resta la fotografia iniziale.
 Ogni modifica, approvata da te, aggiorna la tabella e lo **Storico delle modifiche** (data,
 cosa, perché). I piani che avevano già verificato quel requisito vengono segnati *da
-riverificare*, e `/verifica-sicurezza` li ricontrolla con la misura nuova. Ogni piano che
+riverificare*, e `/verifica-staging` li ricontrolla con la misura nuova. Ogni piano che
 introduce dati, utenti, accessi o servizi nuovi dice anche se questi cambiano i rischi.
 Le scelte importanti, come rinunciare a una misura, finiscono anche in `context/decisions/`.
 
@@ -269,23 +283,61 @@ progetti esistenti dopo `sync`; la voce nel modello `0000-template.md` arriva so
 progetti nuovi.
 
 Sono istruzioni per Claude, non blocchi automatici: il punto in cui tutto viene comunque
-riallineato è `/verifica-sicurezza`, da eseguire prima di ogni deploy in staging.
+riallineato è `/verifica-staging`, da eseguire prima di ogni deploy in staging.
 
-**Cosa fa `/verifica-sicurezza`, in dettaglio:**
+### Legale e privacy: obblighi e verifica
+
+Funziona come la sicurezza: gli obblighi si decidono in progettazione, claude-structure li
+**riceve**, li fa rispettare e li **verifica** prima dello staging. La differenza è che chi
+sviluppa spesso non conosce gli obblighi legali: per questo il file del progetto parte da un
+elenco di **ambiti** a cui rispondere, così nessuno viene dimenticato.
+
+Claude non è un avvocato: controlla che le misure decise **ci siano**, non che siano
+legalmente sufficienti. Quando serve un giudizio legale, la verifica è `esperto`, e Claude
+non la dà mai per fatta finché nel file non è annotato chi l'ha verificata e quando.
+
+| Dove | Tipo | Cosa fa |
+|---|---|---|
+| `.claude/context/legale.md` | progetto | **Ambiti** da valutare, ognuno "sì/no" con motivo: dati personali (GDPR), cookie e tracciamento, fornitori che trattano dati, licenze, accessibilità, commercio online, intelligenza artificiale, norme di settore. **Obblighi** L1, L2…: obbligo, fonte, misura, quando e come si verifica (`test`, `codice`, `documento`, `domanda`, `esperto`). Più le sezioni "Da verificare con un esperto", "Obblighi segnalati da valutare" e lo storico |
+| `.claude/rules/standard/legale.md` | standard | La stessa procedura della sicurezza: sezione **Legale** in piani e decisioni, riga **Legale** nelle modifiche senza piano, storico quando un obbligo cambia. Principi universali: niente dati personali nei log o nei test, licenza dichiarata prima di ogni dipendenza o materiale di terzi, niente tracciamento senza il consenso previsto, segnalare i servizi esterni nuovi che ricevono dati |
+| `/verifica-staging` | standard | Prima dello staging controlla anche gli obblighi e i controlli legali universali (licenze, dati personali nei log, tracciamento di terzi) |
+
+**Come si usa:** all'avvio del progetto rispondi a tutti gli ambiti e riporta gli obblighi in
+`.claude/context/legale.md` (o indica a Claude il documento di progetto da cui ricavarli).
+Poi è come per la sicurezza: Claude collega gli obblighi ai piani e `/verifica-staging` li
+controlla. Le domande per il consulente stanno in "Da verificare con un esperto".
+
+### Prima dello staging: /verifica-staging
+
+Un solo comando, in Claude Code, prima di ogni deploy in staging. Esegue due procedure, che
+stanno accanto alla skill (`sicurezza.md` e `legale.md`), e scrive **un solo rapporto**:
+`.claude/plans/verifica-staging-AAAA-MM-GG.md`. Un secondo rapporto nello stesso giorno non
+sovrascrive il primo: prende il suffisso `-2`, `-3`, ...
+
 - **Controlla e non corregge nulla.** Scrive solo il rapporto e le segnalazioni in "Rischi
-  segnalati da valutare".
-- **I segreti non vengono mai mostrati.** La ricerca nei file versionati (anche quelli solo
-  in stage) stampa solo file e numero di riga, quindi il valore non arriva nemmeno a Claude.
-  Nel rapporto compaiono file, riga e tipo (es. "chiave API"), mai il valore. `.env` e i
-  file esclusi in `settings.json` non vengono letti.
-- **L'esito conta tutto.** *Pronto*, *pronto con riserve* (ci sono **?**) o *non pronto*
-  (ci sono **✗**). I conteggi sommano requisiti e controlli universali, indicati a parte:
-  es. "non pronto: 4 ✗ (2 requisiti, 2 controlli universali), 1 ?". Un controllo che non si
-  può eseguire, come quello sulle dipendenze senza uno strumento, vale **?**, non ✗.
-- **Non installa strumenti** senza il tuo sì: se manca un controllo delle dipendenze, lo
-  scrive nel rapporto.
-- **I requisiti `dopo`** (aggiornamenti, allarmi, ...) riguardano la vita dopo la messa
-  online: il rapporto li elenca come promemoria.
+  segnalati da valutare" (`sicurezza.md`), "Obblighi segnalati da valutare" e "Da verificare
+  con un esperto" (`legale.md`): per ogni obbligo `esperto` non ancora verificato aggiunge lì
+  la domanda per il consulente.
+- **Segreti e dati personali non vengono mai mostrati.** Le ricerche nei file versionati
+  (anche quelli solo in stage, esclusa `.claude/`) stampano solo file e numero di riga, quindi
+  i valori non arrivano nemmeno a Claude. `.env`, i file esclusi in `settings.json` e i file
+  di dati o di log non vengono letti. La skill contiene i comandi di ricerca da usare.
+- **Licenze con la fonte.** In ordine: lo strumento del progetto, la licenza dichiarata dal
+  pacchetto installato, una licenza nota con certezza. La fonte è sempre indicata: una
+  licenza certa che viola un obbligo è un ✗, una incerta o mancante un **?**.
+- **Documenti raggiungibili.** Un documento richiesto (es. informativa privacy) è ✓ solo se
+  esiste **e** il prodotto ci porta davvero; se il link c'è ma non si capisce cosa lo serve, **?**.
+- **Un esito unico che conta tutto.** *Pronto*, *pronto con riserve* (ci sono **?**) o *non
+  pronto* (ci sono **✗**), con i conteggi per parte: es. "non pronto: 5 ✗ (sicurezza:
+  2 requisiti, 2 controlli; legale: 1 obbligo), 3 ?". Un controllo che non si può eseguire
+  vale **?**, non ✗; un ambito legale senza risposta vale **?**; le voci non applicabili (—)
+  non si contano.
+- **Domande tutte insieme.** Quello che non si vede dal codice (accessi allo staging,
+  contratti con i fornitori, ...) viene chiesto una volta sola, alla fine dei controlli.
+- **Non installa strumenti** (controllo delle dipendenze o delle licenze) senza il tuo sì:
+  se mancano, lo scrive nel rapporto.
+- **Requisiti e obblighi `dopo`** riguardano la vita dopo la messa online: il rapporto li
+  elenca come promemoria.
 
 ### Conflitti tra progetto e standard
 
@@ -339,7 +391,7 @@ I file dello standard sono nel repository, in:
 template/.claude/rules/standard/                 ← regole
 template/.claude/agents/standard/                ← subagenti
 template/.claude/skills/conflitti-standard/      ← skill per gestire i conflitti
-template/.claude/skills/verifica-sicurezza/      ← skill per la verifica di sicurezza
+template/.claude/skills/verifica-staging/        ← skill di verifica prima dello staging
 ```
 
 Ogni **nuovo** file dello standard deve contenere il marcatore `claude-structure:standard`:
@@ -421,7 +473,7 @@ I comandi sono uguali su tutti i sistemi.
 | `claude-structure update` | Scarica da GitHub l'ultima versione dello strumento e del template |
 | `claude-structure help` | Mostra l'aiuto |
 | `/conflitti-standard` | **In Claude Code**, non nel terminale: mostra i conflitti tra regole del progetto e standard e ti fa decidere come gestirli |
-| `/verifica-sicurezza` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di `.claude/context/sicurezza.md` e scrive un rapporto |
+| `/verifica-staging` | **In Claude Code**, prima del deploy in staging: controlla i requisiti di sicurezza (`.claude/context/sicurezza.md`) e gli obblighi legali (`.claude/context/legale.md`) e scrive un rapporto |
 
 | Opzione | Vale per | Significato |
 |---|---|---|
@@ -507,6 +559,7 @@ I file già creati nei progetti restano: sono normali file del progetto.
 | `bin/claude-structure` | macOS / Linux | Il comando (bash) |
 | `template/` | tutti | La struttura copiata nei progetti (unica per tutti i sistemi) |
 | `.gitattributes` | — | Fine riga corretti: CRLF per gli script Windows, LF per quelli bash |
+| `TODO.md` | — | Cose da aggiungere al ciclo di un progetto, in ordine di priorità (non viene copiato nei progetti) |
 
 ### Configurazione del repository
 
@@ -525,3 +578,5 @@ Il repository deve essere **pubblico**, perché il download avviene senza autent
 - Le cartelle dello standard sono elencate a mano in **due** punti: `$standardDirs` in
   `claude-structure.ps1` e `STANDARD_DIRS` in `bin/claude-structure`. Una nuova skill o una
   nuova cartella dello standard va aggiunta in entrambi, oltre che nel capitolo 6.
+- Una cartella **tolta** dallo standard (es. `skills/verifica-sicurezza`) deve **restare** in
+  quelle liste: `sync` cancella i file vecchi solo nelle cartelle che conosce.

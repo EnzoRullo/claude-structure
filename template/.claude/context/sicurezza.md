@@ -2,7 +2,7 @@
 
 I rischi e le misure sono decisi nella fase di progettazione, prima dello sviluppo.
 Questo file li raccoglie: è il riferimento per la regola `standard/sicurezza.md` e per
-la skill `/verifica-sicurezza`. Vale per qualunque tipo di progetto (sito, API, app,
+la skill `/verifica-staging`. Vale per qualunque tipo di progetto (sito, API, app,
 strumento da riga di comando, libreria...).
 
 **Dall'inizio dello sviluppo fa testo questo file**: il documento di progetto resta la

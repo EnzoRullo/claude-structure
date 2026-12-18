@@ -23,7 +23,7 @@ li verifichi e segnali quelli che mancano.
 - **Quando un piano introduce qualcosa di nuovo** (dati, tipi di utenti, accessi dall'esterno,
   servizi o dipendenze), chiediti se cambia i rischi e scrivi la risposta nella sezione
   Sicurezza del piano, anche quando è "no", con il motivo in una riga.
-- Prima di un deploy in staging proponi `/verifica-sicurezza`.
+- Prima di un deploy in staging proponi `/verifica-staging`.
 
 ## Modifiche senza un piano
 Se fai una modifica senza un piano scritto e tocca accessi o permessi, dati dall'esterno,

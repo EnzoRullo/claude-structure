@@ -1,0 +1,120 @@
+# TODO — cose da aggiungere al ciclo di un progetto
+
+Temi del ciclo di un progetto non ancora coperti da claude-structure (e dalla presentazione
+"Il ciclo di un progetto"), emersi dalla revisione del 2026-12-18.
+Ordine = priorità. Per ognuno: cosa manca, dove va, come farlo.
+
+Legenda di **Dove**: *template* = file creati nei progetti; *standard* = regole o skill
+gestite da claude-structure; *presentazione* = l'artifact "Il ciclo di un progetto".
+
+## Priorità alta
+
+- [x] **1. Aspetti legali e privacy** (claude-structure fatto il 2026-12-18; manca la presentazione)
+  - **Manca:** nessuna fase chiede quali obblighi ha il progetto: GDPR (informativa,
+    consenso ai cookie non tecnici, registro dei trattamenti, contratti con i fornitori che
+    trattano dati), licenze delle librerie usate, accessibilità obbligatoria per alcuni
+    servizi (European Accessibility Act).
+  - **Dove:** template (`context/`), standard (regola o voce nella verifica), presentazione
+    (fase Idea e fase Deploy).
+  - **Come:** un file del progetto con gli obblighi decisi in progettazione, nello stesso
+    formato dei requisiti di sicurezza (ID, obbligo, misura, quando, come si verifica);
+    controllo delle licenze delle nuove dipendenze; verifica prima dello staging.
+  - **Piano deciso (2026-12-18):**
+    - Decisioni: **regola separata** `standard/legale.md`; **una sola verifica** prima dello
+      staging, la nuova skill `/verifica-staging`, che sostituisce `/verifica-sicurezza`.
+    - [x] `template/.claude/context/legale.md` (progetto): elenco degli **ambiti** da
+      considerare, ognuno "si applica: sì/no" con motivo (dati personali/GDPR, cookie e
+      tracciamento, fornitori che trattano dati, licenze, accessibilità, commercio online,
+      intelligenza artificiale, norme di settore); tabella obblighi L1, L2… (obbligo, fonte,
+      misura, quando, come si verifica: test, codice, documento, domanda, **esperto**);
+      sezioni "Da verificare con un esperto" e "Storico delle modifiche".
+    - [x] `template/.claude/rules/standard/legale.md`: rimanda alla procedura di
+      `sicurezza.md` (piani, modifiche senza piano, decisioni, requisiti che cambiano);
+      principi universali: niente dati personali nei log, licenza controllata prima di ogni
+      nuova dipendenza, niente script di tracciamento senza il consenso previsto, niente
+      codice o immagini copiati senza licenza. Claude non dà mai per verificato un obbligo
+      "esperto".
+    - [x] Skill `template/.claude/skills/verifica-staging/`: `SKILL.md` coordina i controlli
+      e scrive **un solo rapporto** (`verifica-staging-AAAA-MM-GG.md`) con esito unico;
+      le procedure stanno in due file accanto, `sicurezza.md` (l'attuale verifica di
+      sicurezza, invariata) e `legale.md` (obblighi, licenze delle dipendenze con lo
+      strumento del progetto se c'è, obblighi "esperto" aperti).
+    - [x] Togliere `template/.claude/skills/verifica-sicurezza/` e aggiornare i rimandi
+      (regola `sicurezza.md`, `conflitti-standard`, README).
+    - [x] Script: aggiungere `skills/verifica-staging` a `$standardDirs` e `STANDARD_DIRS`,
+      **lasciando** `skills/verifica-sicurezza` nelle liste: senza, `sync` non rimuoverebbe
+      la vecchia skill dai progetti esistenti.
+    - [x] `workflow.md`: riga per `context/legale.md`.
+    - [x] README: sezione "Legale e privacy", comando `/verifica-staging` al posto di
+      `/verifica-sicurezza`, albero dei file, nota sulla rimozione della vecchia skill.
+    - [x] Prova con `init` e `sync` (anche su un progetto con la vecchia skill) e test della
+      skill su un progetto di prova.
+    - [ ] Dopo, a parte: presentazione "Il ciclo di un progetto" (riquadro nell'Idea,
+      controllo nel Deploy).
+
+- [ ] **2. Piano B del deploy: tornare indietro (rollback)**
+  - **Manca:** cosa fare se la nuova versione va male: come tornare alla precedente, backup
+    dei dati subito prima del deploy, modifiche al database compatibili all'indietro.
+  - **Dove:** template (`context/` o `CLAUDE.md`: comandi di rollback), standard (regola:
+    ogni modifica al database dice se è reversibile), presentazione (approfondimento Deploy).
+  - **Come:** sezione "Rilascio e rollback" con i comandi del progetto; nei piani che
+    toccano il database, una voce "reversibile? sì/no e come".
+
+- [ ] **3. Misurare se il progetto ha funzionato**
+  - **Manca:** il criterio di successo fissato nell'Idea non viene mai misurato; il
+    monitoraggio guarda solo velocità ed errori. Manca il ritorno all'Idea con dati e
+    parere degli utenti.
+  - **Dove:** template (`context/project.md`: criterio di successo e come si misura),
+    presentazione (fase Monitoraggio o nuova fase "Misurare e imparare").
+  - **Come:** registrare criterio e strumento di misura; a ogni rilascio importante, una
+    nota su cosa è cambiato nei numeri e cosa si decide dopo.
+
+## Priorità media
+
+- [ ] **4. Revisione del codice e controlli automatici**
+  - **Manca:** un secondo controllo prima che una modifica venga accettata, e test eseguiti
+    in automatico a ogni modifica (senza dipendere da GitHub).
+  - **Dove:** standard (skill di revisione generale prima del commit, accanto a
+    `/verifica-sicurezza`), template (eventuale hook o script locale).
+  - **Come:** skill `/revisione` che controlla le modifiche non committate (test, stile,
+    regole del progetto, requisiti toccati) e scrive un breve esito; Claude continua a non
+    fare commit.
+
+- [ ] **5. Test con persone vere e accessibilità**
+  - **Manca:** la fase Test verifica il funzionamento tecnico, non se le persone riescono a
+    usare il prodotto né se è accessibile (lettori di schermo, sola tastiera).
+  - **Dove:** template (elenco dei percorsi principali da provare con utenti), presentazione
+    (fase Test e Staging).
+  - **Come:** lista dei percorsi chiave in `context/`; prova con 5 utenti prima del lancio;
+    controllo di accessibilità di base nella verifica prima dello staging, se c'è
+    un'interfaccia.
+
+- [ ] **6. Documentazione e passaggio di consegne**
+  - **Manca:** come installare, configurare, fare il deploy e ripristinare il sistema,
+    scritto per chi arriva dopo o per un'emergenza.
+  - **Dove:** template (documento operativo, es. `docs/operativo.md` o sezione di
+    `architecture.md`), standard (regola: aggiornarlo quando cambiano comandi o ambienti).
+  - **Come:** modello con installazione, variabili d'ambiente (nomi, mai valori), deploy,
+    ripristino da backup, contatti.
+
+- [ ] **7. Costi e responsabilità dopo il lancio**
+  - **Manca:** chi paga hosting e servizi e quanto, chi rinnova il dominio, chi ha le chiavi
+    di accesso, chi risponde se il sistema si ferma.
+  - **Dove:** template (`context/project.md` o file dedicato), presentazione (confini
+    nell'Idea).
+  - **Come:** tabella servizio / costo mensile / scadenza / responsabile / dove sono le
+    credenziali (il posto, mai le credenziali).
+
+## Priorità bassa
+
+- [ ] **8. Versioni e note di rilascio**
+  - **Manca:** numerazione delle versioni e registro di cosa cambia in ognuna (utile anche
+    per il rollback del punto 2).
+  - **Dove:** template (`CHANGELOG.md`), standard (regola: a fine lavoro proporre la voce
+    del changelog insieme al messaggio di commit).
+
+- [ ] **9. Fine vita del progetto**
+  - **Manca:** cosa fare quando un servizio si chiude: cancellare o restituire i dati
+    personali, chiudere account, chiavi e domini, conservare ciò che la legge richiede.
+  - **Dove:** template (sezione nel documento operativo del punto 6), presentazione
+    (nota nella fase Monitoraggio).

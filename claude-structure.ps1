@@ -12,7 +12,7 @@
   Opzione per init e sync:  -Path C:\percorso\progetto
 
   Due tipi di file:
-    - standard (cartelle standard\ e skill conflitti-standard e verifica-sicurezza): uguali in tutti
+    - standard (cartelle standard\ e skill conflitti-standard e verifica-staging): uguali in tutti
       i progetti, gestiti dallo strumento e sempre sovrascritti da init e sync.
       Non modificarli nel progetto.
     - progetto (tutto il resto): creati una volta sola, poi sono tuoi.
@@ -30,7 +30,9 @@ $ErrorActionPreference = 'Stop'
 $templateDir = (Resolve-Path (Join-Path $PSScriptRoot 'template')).Path
 
 # Cartelle dello standard personale, gestite dallo strumento
-$standardDirs = @('.claude\rules\standard', '.claude\agents\standard', '.claude\skills\conflitti-standard', '.claude\skills\verifica-sicurezza')
+$standardDirs = @('.claude\rules\standard', '.claude\agents\standard', '.claude\skills\conflitti-standard', '.claude\skills\verifica-staging',
+    # Ex cartelle dello standard: restano qui perché sync tolga i loro file dai progetti
+    '.claude\skills\verifica-sicurezza')
 # Impostazioni dello standard da avere in settings.json (segnalate se mancano)
 $standardSettingKeys = @('model', 'advisorModel')
 # Testo presente in ogni file dello standard (serve a riconoscerli)

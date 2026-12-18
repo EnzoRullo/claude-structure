@@ -16,4 +16,8 @@ Cosa comporta, compresi i compromessi accettati.
 Requisiti di `.claude/context/sicurezza.md` toccati e come (es. "S3: la misura cambia, vedi
 storico"), oppure "nessun effetto" e il motivo in una riga.
 
+## Legale
+Obblighi di `.claude/context/legale.md` toccati e come, oppure "nessun effetto" e il motivo
+in una riga.
+
 <!-- Copia questo file come 0001-titolo-breve.md per ogni nuova decisione. -->
